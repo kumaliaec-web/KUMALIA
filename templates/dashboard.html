@@ -3097,13 +3097,15 @@
         }
     </script>
         <script>
-          window.addEventListener('load', () => {
-            const splash = document.getElementById('kumalia-splash');
-            if (splash) {
-              splash.style.opacity = '0';
-              setTimeout(() => splash.remove(), 350);
-            }
-          });
-    </script>
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      const splash = document.getElementById('kumalia-splash');
+      if (splash) {
+        splash.style.opacity = '0';
+        setTimeout(() => splash.remove(), 400);
+      }
+    }, 1200); // Tiempo visible antes de desvanecerse (1200 ms = 1.2 segundos)
+  });
+</script>
 </body>
 </html>
