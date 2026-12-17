@@ -272,6 +272,9 @@ def sitemap():
         status=200,
         mimetype='application/xml'
     )
+@app.route('/sw.js')
+def service_worker():
+  return app.send_static_file('sw.js'), 200, {'Content-Type': 'application/javascript'}
 # ==========================================
 # RUTAS DE AUTENTICACIÓN
 # ==========================================
