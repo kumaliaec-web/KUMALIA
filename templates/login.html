@@ -29,7 +29,7 @@
         });
       }
     </script>
-    
+
     <style>
         :root {
             --primary: #0d2e2b;
@@ -448,7 +448,9 @@
     </style>
 </head>
 <body>
-
+    <div id="kumalia-splash" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0d2e2b;transition:opacity 0.35s ease;">
+      <img src="/static/images/splash-kumalia.svg" alt="KUMALIA" style="max-width:75%;max-height:55%;object-fit:contain;">
+    </div>
     <div class="split-container">
         <div class="auth-side">
             <div class="auth-card">
@@ -619,6 +621,15 @@
             }
             return true;
         }
+    </script>
+    <script>
+      window.addEventListener('load', () => {
+        const splash = document.getElementById('kumalia-splash');
+        if (splash) {
+          splash.style.opacity = '0';
+          setTimeout(() => splash.remove(), 350);
+        }
+      });
     </script>
 </body>
 </html>

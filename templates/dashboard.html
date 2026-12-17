@@ -28,7 +28,7 @@
         });
       }
     </script>
-    
+
     <style>
         :root {
             --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -903,6 +903,9 @@
     </style>
 </head>
 <body>
+    <div id="kumalia-splash" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0d2e2b;transition:opacity 0.35s ease;">
+      <img src="/static/images/splash-kumalia.svg" alt="KUMALIA" style="max-width:75%;max-height:55%;object-fit:contain;">
+    </div>
     <div class="app-layout">
         <!-- BARRA LATERAL IZQUIERDA (SIDEBAR) -->
         <aside class="sidebar" id="appSidebar">
@@ -3092,6 +3095,15 @@
                 }
             });
         }
+    </script>
+        <script>
+          window.addEventListener('load', () => {
+            const splash = document.getElementById('kumalia-splash');
+            if (splash) {
+              splash.style.opacity = '0';
+              setTimeout(() => splash.remove(), 350);
+            }
+          });
     </script>
 </body>
 </html>
