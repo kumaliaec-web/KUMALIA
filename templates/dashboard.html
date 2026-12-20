@@ -2421,30 +2421,63 @@
         // FUNCIONES DE EXPORTACIÓN Y ZOOM A JPG
         // ==========================================
         function exportarContenedorJPG(cardId, nombreArchivo) {
-            const card = document.getElementById(cardId);
-            if (!card) return;
+    const card = document.getElementById(cardId);
+    if (!card) return;
 
-            const tools = card.querySelector('.card-tools');
-            if (tools) tools.style.display = 'none';
+    const clon = card.cloneNode(true);
+    const tools = clon.querySelector('.card-tools');
+    if (tools) tools.remove();
 
-            html2canvas(card, {
-                backgroundColor: '#ffffff',
-                scale: 2
-            }).then(canvas => {
-                if (tools) tools.style.display = 'flex';
-                let image = canvas.toDataURL('image/jpeg', 0.95);
-                let link = document.createElement('a');
-                link.href = image;
-                link.setAttribute('download', nombreArchivo);
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            }).catch(err => {
-                if (tools) tools.style.display = 'flex';
-                mostrarErrorDashboard('Error al generar la imagen JPG.');
-                console.error('Error al generar la imagen JPG:', err);
-            });
-        }
+    // Fuerza ancho completo fuera de pantalla para que no se corte ni en móvil ni tras hacer zoom
+    const anchoCompleto = Math.max(card.scrollWidth, 960);
+    clon.style.position = 'fixed';
+    clon.style.left = '-99999px';
+    clon.style.top = '0';
+    clon.style.width = anchoCompleto + 'px';
+    clon.style.maxWidth = 'none';
+    clon.style.maxHeight = 'none';
+    clon.style.overflow = 'visible';
+    clon.style.margin = '0';
+    clon.style.background = '#ffffff';
+
+    clon.querySelectorAll('*').forEach((el) => {
+        el.style.maxHeight = 'none';
+        el.style.overflow = 'visible';
+    });
+
+    clon.querySelectorAll('table').forEach((tabla) => {
+        tabla.style.width = '100%';
+        tabla.style.minWidth = '0';
+    });
+
+    clon.querySelectorAll('th, td').forEach((celda) => {
+        celda.style.whiteSpace = 'nowrap';
+    });
+
+    document.body.appendChild(clon);
+
+    html2canvas(clon, {
+        backgroundColor: '#ffffff',
+        scale: 2,
+        width: clon.scrollWidth,
+        height: clon.scrollHeight,
+        windowWidth: clon.scrollWidth,
+        windowHeight: clon.scrollHeight,
+        useCORS: true
+    }).then((canvas) => {
+        clon.remove();
+        const link = document.createElement('a');
+        link.href = canvas.toDataURL('image/jpeg', 0.95);
+        link.setAttribute('download', nombreArchivo);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }).catch((err) => {
+        clon.remove();
+        mostrarErrorDashboard('Error al generar la imagen JPG.');
+        console.error('Error al generar la imagen JPG:', err);
+    });
+}
 
         function exportarGraficoJPG(canvasId, nombreArchivo) {
             const canvas = document.getElementById(canvasId);
