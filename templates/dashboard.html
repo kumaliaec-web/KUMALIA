@@ -1433,11 +1433,24 @@
                                </thead>
                                <tbody>
                                     {% for pd in presupuestos_detallados %}
-                                    <tr>
-                                        <td style="font-weight: 600;">{{ pd.categoria }}</td>
+                                    {% set agotado = pd.saldo <= 0.005 and pd.saldo >= -0.005 %}
+                                    {% set excedido = pd.saldo < -0.005 %}
+                                    <tr style="{% if agotado or excedido %}background-color: #fff5f5;{% endif %}">
+                                        <td style="font-weight: 600;">
+                                            {{ pd.categoria }}
+                                            {% if agotado %}
+                                            <div style="font-size: 0.75rem; font-weight: 600; color: var(--accent-crimson); border-left: 3px solid var(--accent-crimson); padding-left: 8px; margin-top: 4px;">
+                                                No hay más presupuesto en esto
+                                            </div>
+                                            {% elif excedido %}
+                                            <div style="font-size: 0.75rem; font-weight: 600; color: var(--danger-text); border-left: 3px solid var(--danger-text); padding-left: 8px; margin-top: 4px;">
+                                                Presupuesto excedido
+                                            </div>
+                                             {% endif %}
+                                        </td>
                                         <td>${{ "%.2f"|format(pd.limite) }}</td>
                                         <td style="color: var(--danger-text);">-${{ "%.2f"|format(pd.gastado) }}</td>
-                                        <td style="color: {% if pd.saldo >= 0 %}var(--success-text){% else %}var(--danger-text){% endif %}; font-weight: 700;">
+                                        <td style="color: {% if excedido %}var(--danger-text){% elif agotado %}var(--accent-crimson){% else %}var(--success-text){% endif %}; font-weight: 700;">
                                             ${{ "%.2f"|format(pd.saldo) }}
                                         </td>
                                     </tr>
