@@ -574,3 +574,25 @@ textarea {
         padding-right: 185px !important;
     }
 }
+/* =========================================================
+   LOGIN: MANTENER PESTAÑAS "INICIAR SESIÓN / REGISTRARSE"
+   SIN DESVANECIDO Y repartidas como en ordenador
+   ========================================================= */
+@media (max-width: 600px) {
+    .auth-tabs .tabs,
+    form[action*="login"] .tabs,
+    form[action*="register"] .tabs,
+    body:not(:has(#appSidebar)) .tabs {
+        overflow-x: visible !important;
+        flex-wrap: nowrap !important;
+        mask-image: none !important;
+        -webkit-mask-image: none !important;
+        gap: 0 !important;
+    }
+
+    body:not(:has(#appSidebar)) .tabs .tab-btn {
+        flex: 1 1 50% !important;
+        white-space: nowrap !important;
+        text-align: center !important;
+    }
+}
