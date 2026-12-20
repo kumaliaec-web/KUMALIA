@@ -435,3 +435,39 @@ textarea {
         margin-bottom: 14px !important;
     }
 }
+/* =========================================================
+   REUBICAR BOTONES JPG / ZOOM DEBAJO DEL TÍTULO EN MÓVIL
+   ========================================================= */
+@media (max-width: 900px) {
+    .card:has(> .card-tools) {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+    }
+
+    .card:has(> .card-tools) > h3 {
+        order: 1 !important;
+        margin-bottom: 10px !important;
+    }
+
+    .card:has(> .card-tools) > .card-tools {
+        order: 2 !important;
+        position: static !important;
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: flex-start !important;
+        flex-wrap: nowrap !important;
+        gap: 8px !important;
+        margin: 0 0 14px 0 !important;
+    }
+
+    .card:has(> .card-tools) > :not(h3):not(.card-tools) {
+        order: 3 !important;
+    }
+
+    .card-tools .tool-btn {
+        padding: 6px 12px !important;
+        font-size: 0.78rem !important;
+        white-space: nowrap !important;
+    }
+}
