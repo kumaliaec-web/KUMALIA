@@ -227,3 +227,42 @@ textarea {
     backdrop-filter: blur(2px);
     z-index: 101 !important;
 }
+/* Ajustes finos para el encabezado con "? Guía", capas del tour y filas en móvil */
+@media (max-width: 900px) {
+    .card form,
+    .card .filters-row,
+    .card .period-controls {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+    }
+}
+
+@media (max-width: 600px) {
+    header {
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .user-info {
+        width: 100%;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.82rem;
+    }
+
+    .user-info .btn-secondary,
+    .user-info .logout-btn {
+        padding: 6px 10px;
+        font-size: 0.78rem;
+        white-space: nowrap;
+    }
+}
+
+.help-drawer {
+    z-index: 2100 !important;
+}
+
+.guide-overlay {
+    z-index: 2200 !important;
+}
