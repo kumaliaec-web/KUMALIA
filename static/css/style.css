@@ -266,3 +266,73 @@ textarea {
 .guide-overlay {
     z-index: 2200 !important;
 }
+/* =========================================================
+   CORRECCIONES FINALES MÓVIL: GRÁFICOS APILADOS, FILTROS Y NOTAS
+   ========================================================= */
+@media (max-width: 900px) {
+    /* 1. Gráficos siempre uno debajo del otro (nunca aplastados en 2 columnas) */
+    .charts-container,
+    #view-inicio .charts-container,
+    #view-resumen .charts-container {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 16px !important;
+    }
+
+    /* 2. Notas + Calculadora: mantener orden y visibilidad intactos */
+    .notes-grid-layout,
+    #view-notas .notes-grid-layout {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 18px !important;
+    }
+
+    .notes-grid-layout > div,
+    .calculator-card {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+
+    /* 3. Filtros de Resumen Analítico Histórico: que no se salga el año */
+    #view-resumen .card > div[style*="display: flex"],
+    #view-resumen .card div[style*="display: flex"] {
+        flex-wrap: wrap !important;
+        flex-direction: row !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+    }
+
+    #view-resumen select {
+        flex: 1 1 110px !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+}
+
+@media (max-width: 600px) {
+    /* Botones JPG / Zoom en fila limpia arriba a la derecha */
+    .card-tools {
+        justify-content: flex-end !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+    }
+
+    .card-tools .tool-btn {
+        white-space: nowrap;
+        padding: 5px 9px;
+    }
+
+    /* En pantallas muy estrechas, filtros en 2 filas limpias sin desbordar */
+    #view-resumen #filtroTipoResumen,
+    #view-resumen #filtroMesResumen,
+    #view-resumen #filtroAnioResumen {
+        flex: 1 1 calc(50% - 6px) !important;
+    }
+
+    #view-resumen #filtroAnioResumen {
+        flex: 1 1 100% !important;
+    }
+}
