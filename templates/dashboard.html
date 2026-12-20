@@ -900,6 +900,80 @@
             header { padding: 12px 16px; }
             .container { padding: 0 16px; margin: 16px auto; }
         }
+        /* Recorrido guiado y panel de ayuda */
+        .guide-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .guide-overlay.active { display: flex; }
+
+        .guide-modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            max-width: 540px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: 0 24px 48px rgba(0,0,0,0.22);
+        }
+        .guide-step-pill {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+        .guide-tips {
+            background: #f8fafc;
+            border-left: 3px solid var(--primary);
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            color: var(--text-main);
+            margin: 14px 0 20px;
+        }
+        .guide-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .help-drawer {
+            position: fixed;
+            top: 0;
+            right: -420px;
+            width: min(400px, 100vw);
+            height: 100vh;
+            background: var(--bg-card);
+            border-left: 1px solid var(--border-color);
+            z-index: 1900;
+            box-shadow: -12px 0 32px rgba(0,0,0,0.12);
+            transition: right 0.25s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .help-drawer.open { right: 0; }
+        .help-drawer-body { padding: 20px; overflow-y: auto; flex: 1; }
+        .help-item {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-bottom: 12px;
+            background: #fff;
+        }
+        .help-item h4 { margin: 0 0 6px; font-size: 0.95rem; color: var(--primary); }
+        .help-item p { margin: 0 0 8px; font-size: 0.85rem; color: var(--text-muted); }
     </style>
 </head>
 <body>
@@ -953,6 +1027,9 @@
                 </div>
                 <div class="user-info">
                     <span>Hola, <b>{{ name }}</b></span>
+                    <button type="button" class="btn-secondary" onclick="toggleHelpDrawer()" style="padding: 6px 12px;">
+                        ? Guía
+                    </button>
                     <a href="/logout" class="logout-btn">Cerrar Sesión</a>
                 </div>
             </header>
@@ -3195,6 +3272,175 @@
         deferredPromptPwa = null;
         if (btnInstalarPwa) btnInstalarPwa.style.display = 'none';
       });
+      
     </script>
+    <!-- PANEL LATERAL DE AYUDA RÁPIDA -->
+<aside id="helpDrawer" class="help-drawer" aria-label="Guía de KUMALIA">
+    <div style="padding: 18px 20px; border-bottom: 1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
+        <strong>Guía rápida de KUMALIA</strong>
+        <button type="button" class="zoom-close-btn" onclick="toggleHelpDrawer()">✕</button>
+    </div>
+    <div class="help-drawer-body">
+        <button type="button" class="btn-primary" style="margin-bottom: 16px;" onclick="toggleHelpDrawer(); iniciarTourGuiado(0);">
+            ▶ Repetir recorrido guiado
+        </button>
+
+        <div class="help-item">
+            <h4>1. Inicio — Dashboard y pestañas</h4>
+            <p>Registra ingresos/gastos (o sube PDF/CSV/XLSX), activa el remanente del mes anterior y revisa tus gráficos.</p>
+            <button type="button" class="tool-btn" onclick="irA('view-inicio', 'tab-dashboard'); toggleHelpDrawer();">Ir a Dashboard</button>
+        </div>
+        <div class="help-item">
+            <h4>2. Presupuestos</h4>
+            <p>Define límites mensuales. Si el saldo llega a $0.00 o negativo, verás el aviso de categoría agotada o excedida.</p>
+            <button type="button" class="tool-btn" onclick="irA('view-inicio', 'tab-presupuestos'); toggleHelpDrawer();">Ir a Presupuestos</button>
+        </div>
+        <div class="help-item">
+            <h4>3. Cuentas &amp; Deudas</h4>
+            <p>Registra deudas y abonos para ver tu saldo pendiente real en cada préstamo.</p>
+            <button type="button" class="tool-btn" onclick="irA('view-inicio', 'tab-deudas'); toggleHelpDrawer();">Ir a Deudas</button>
+        </div>
+        <div class="help-item">
+            <h4>4. Resumen Financiero</h4>
+            <p>Compara ingresos por categoría y gastos por presupuesto en vista mensual o anual; usa Zoom o JPG.</p>
+            <button type="button" class="tool-btn" onclick="irA('view-resumen'); toggleHelpDrawer();">Ir a Resumen</button>
+        </div>
+        <div class="help-item">
+            <h4>5. Notas y Calculadora</h4>
+            <p>Usa plantillas (Lista de deseos, Control de impulso), checklists y la calculadora lateral.</p>
+            <button type="button" class="tool-btn" onclick="irA('view-notas'); toggleHelpDrawer();">Ir a Notas</button>
+        </div>
+        <div class="help-item">
+            <h4>6. Gestión de Ahorros</h4>
+            <p>Controla cuentas de ahorro, metas con barra de progreso y abonos dedicados.</p>
+            <button type="button" class="tool-btn" onclick="irA('view-ahorros'); toggleHelpDrawer();">Ir a Ahorros</button>
+        </div>
+    </div>
+</aside>
+
+<!-- MODAL DE RECORRIDO GUIADO -->
+<div id="guideOverlay" class="guide-overlay" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="guide-modal">
+        <span id="guideStepPill" class="guide-step-pill">Paso 1 de 6</span>
+        <h3 id="guideTitle" style="margin-bottom: 8px;">Bienvenido a KUMALIA</h3>
+        <p id="guideDesc" style="margin: 0; color: var(--text-muted); font-size: 0.92rem; line-height: 1.5;"></p>
+        <div id="guideTip" class="guide-tips"></div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.83rem; color:var(--text-muted); margin-bottom:14px; cursor:pointer;">
+            <input type="checkbox" id="guideNoMostrar"> No volver a mostrar este recorrido al iniciar sesión
+        </label>
+        <div class="guide-footer">
+            <button type="button" class="btn-secondary" onclick="cerrarTour(false)">Saltar</button>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="btn-secondary" id="btnTourPrev" onclick="moverTour(-1)">Anterior</button>
+                <button type="button" class="btn-primary" id="btnTourNext" style="width:auto;" onclick="moverTour(1)">Siguiente</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    const TOUR_VISTOS_SERVIDOR = {{ 'true' if tour_visto else 'false' }};
+    const PASOS_TOUR = [
+        {
+            view: 'view-inicio', tab: 'tab-dashboard',
+            titulo: 'Panel de Inicio',
+            desc: 'Aquí ves tus métricas del mes, el selector de periodo y el formulario para registrar ingresos o gastos.',
+            tip: 'Tip: puedes cargar facturas (PDF, TXT, CSV o XLSX) para intentar extraer el monto automáticamente.'
+        },
+        {
+            view: 'view-inicio', tab: 'tab-presupuestos',
+            titulo: 'Presupuestos mensuales',
+            desc: 'Asigna límites por categoría y revisa cuánto te queda disponible sin pasarte.',
+            tip: 'Tip: cuando el saldo llega a $0.00 o queda en negativo, la tabla resalta la categoría.'
+        },
+        {
+            view: 'view-inicio', tab: 'tab-deudas',
+            titulo: 'Cuentas & Deudas',
+            desc: 'Lleva el control de préstamos y registra abonos para ver el saldo pendiente.',
+            tip: 'Tip: usa Zoom o exportar JPG en las tablas para guardar un respaldo visual.'
+        },
+        {
+            view: 'view-resumen', tab: null,
+            titulo: 'Resumen Financiero',
+            desc: 'Analiza ingresos por categoría y gastos por presupuesto en modo mensual o anual.',
+            tip: 'Tip: cambia entre Mensual y Anual arriba a la derecha para detectar patrones.'
+        },
+        {
+            view: 'view-notas', tab: null,
+            titulo: 'Notas y Calculadora',
+            desc: 'Guarda checklists, listas de deseos y controles de impulso junto a una calculadora rápida.',
+            tip: 'Tip: usa los botones de plantilla antes de comprar algo no planificado.'
+        },
+        {
+            view: 'view-ahorros', tab: null,
+            titulo: 'Gestión de Ahorros',
+            desc: 'Separa tus cuentas de ahorro de tus metas y registra abonos directos a cada objetivo.',
+            tip: 'Tip: puedes reabrir este recorrido cuando quieras desde el botón "? Guía".'
+        }
+    ];
+
+    let pasoTourActual = 0;
+
+    function irA(viewId, tabId) {
+        switchMainView(viewId);
+        if (tabId) {
+            const tabBtn = Array.from(document.querySelectorAll('.tab-btn'))
+                .find(b => b.getAttribute('onclick')?.includes(tabId));
+            if (tabBtn) tabBtn.click();
+        }
+    }
+
+    function toggleHelpDrawer() {
+        document.getElementById('helpDrawer')?.classList.toggle('open');
+    }
+
+    function renderPasoTour() {
+        const paso = PASOS_TOUR[pasoTourActual];
+        if (!paso) return;
+        irA(paso.view, paso.tab);
+
+        document.getElementById('guideStepPill').textContent = `Paso ${pasoTourActual + 1} de ${PASOS_TOUR.length}`;
+        document.getElementById('guideTitle').textContent = paso.titulo;
+        document.getElementById('guideDesc').textContent = paso.desc;
+        document.getElementById('guideTip').textContent = paso.tip;
+        document.getElementById('btnTourPrev').disabled = pasoTourActual === 0;
+        document.getElementById('btnTourNext').textContent = pasoTourActual === PASOS_TOUR.length - 1 ? 'Finalizar' : 'Siguiente';
+    }
+
+    function iniciarTourGuiado(indice = 0) {
+        pasoTourActual = indice;
+        renderPasoTour();
+        document.getElementById('guideOverlay')?.classList.add('active');
+    }
+
+    function moverTour(delta) {
+        const next = pasoTourActual + delta;
+        if (next < 0) return;
+        if (next >= PASOS_TOUR.length) {
+            cerrarTour(true);
+            return;
+        }
+        pasoTourActual = next;
+        renderPasoTour();
+    }
+
+    function cerrarTour(marcarVistoSiTermino) {
+        const noMostrar = document.getElementById('guideNoMostrar')?.checked;
+        document.getElementById('guideOverlay')?.classList.remove('active');
+
+        if (noMostrar || marcarVistoSiTermino) {
+            fetch('/api/tour/completar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ visto: true })
+            }).catch(() => {});
+        }
+    }
+
+    window.addEventListener('load', () => {
+        if (!TOUR_VISTOS_SERVIDOR) {
+            setTimeout(() => iniciarTourGuiado(0), 1550);
+        }
+    });
+</script>
 </body>
 </html>

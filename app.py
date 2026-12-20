@@ -89,7 +89,7 @@ class User(UserMixin, db.Model):
   email = db.Column(db.String(150), unique=True, nullable=False)
   name = db.Column(db.String(150), nullable=False)
   password = db.Column(db.String(200), nullable=False)
-
+  tour_visto = db.Column(db.Boolean, default=False, nullable=False)
 
 class Movimiento(db.Model):
   id = db.Column(db.Integer, primary_key=True)
@@ -456,7 +456,7 @@ def dashboard():
   cuentas_ahorro = CuentaAhorro.query.filter_by(user_id=current_user.id).all()
   metas_ahorro = MetaAhorro.query.filter_by(user_id=current_user.id).all()
   abonos_metas = AbonoMeta.query.filter_by(user_id=current_user.id).all()
-
+  
   return render_template(
       'dashboard.html',
       name=current_user.name,
@@ -486,6 +486,7 @@ def dashboard():
       cuentas_ahorro=cuentas_ahorro,
       metas_ahorro=metas_ahorro,
       abonos_metas=abonos_metas,
+      tour_visto=current_user.tour_visto,
   )
 
 
@@ -1202,6 +1203,18 @@ def logout():
   logout_user()
   return redirect(url_for('login'))
 
+@app.route('/api/tour/completar', methods=['POST'])
+@login_required
+def api_tour_completar():
+  try:
+    data = request.get_json(silent=True) or {}
+    visto = bool(data.get('visto', True))
+    current_user.tour_visto = visto
+    db.session.commit()
+    return jsonify({'status': 'success', 'tour_visto': current_user.tour_visto}), 200
+  except Exception as e:
+    db.session.rollback()
+    return jsonify({'status': 'error', 'message': str(e)}), 500
 
 with app.app_context():
   db.create_all()
