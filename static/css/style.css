@@ -1,5 +1,5 @@
 /* =========================================
-   ESTILOS RESPONSIVOS PARA CELULARES (Numelia)
+   ESTILOS RESPONSIVOS PARA CELULARES (KUMALIA)
    ========================================= */
 
 * {
@@ -26,8 +26,8 @@ canvas {
     .sidebar {
         transform: translateX(-100%);
         width: min(280px, 85vw);
-        z-index: 102 !important; /* Capa superior para que el menú siempre esté nítido */
-        background-color: #ffffff !important; /* Fondo totalmente sólido */
+        z-index: 102 !important;
+        background-color: #ffffff !important;
     }
 
     .sidebar.open {
@@ -90,7 +90,7 @@ canvas {
         grid-template-columns: minmax(0, 1fr) !important;
     }
 
-    /* Solución para que los botones de herramientas (JPG/Zoom) no se encimen con los títulos */
+    /* Evitar que los botones JPG/Zoom se encimen con los títulos */
     .card {
         min-width: 0;
         max-width: 100%;
@@ -107,9 +107,10 @@ canvas {
         gap: 6px !important;
     }
 
-    /* Apilar selectores de periodo y filtros para que no se salgan del recuadro */
-    .card form, 
-    .card div[style*="display: flex"] {
+    /* Apilar formularios y filas de filtros sin aplastar toggles ni barras */
+    .card form,
+    .card .filters-row,
+    .card .period-controls {
         flex-direction: column !important;
         align-items: stretch !important;
         gap: 10px !important;
@@ -124,19 +125,30 @@ canvas {
     }
 }
 
-/* ===== Móviles pequeños (hasta 600px) ===== */
+/* ===== Móviles (hasta 600px): tarjetas de métricas compactas en 2 columnas ===== */
 @media (max-width: 600px) {
+    header {
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
     header h1 {
         font-size: 1rem !important;
     }
 
     .user-info {
-        font-size: 0.75rem;
+        width: 100%;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.82rem;
     }
 
+    .user-info .btn-secondary,
+    .user-info .logout-btn,
     .logout-btn {
-        padding: 6px 8px;
-        font-size: 0.75rem;
+        padding: 6px 10px;
+        font-size: 0.78rem;
+        white-space: nowrap;
     }
 
     .container {
@@ -144,18 +156,35 @@ canvas {
         margin: 12px auto;
     }
 
-    .metrics-grid,
+    /* Mantener 2 columnas en métricas para que no ocupen todo el ancho */
+    .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+
+    /* Si hay exactamente 3 tarjetas (Ingresos, Gastos, Saldo Neto), Saldo Neto ocupa la fila completa abajo */
+    .metrics-grid > .metric-card:nth-child(3):last-child {
+        grid-column: 1 / -1;
+    }
+
     .form-row {
         grid-template-columns: minmax(0, 1fr);
     }
 
     .metric-card {
-        padding: 16px;
+        padding: 13px 14px !important;
         min-width: 0;
+        border-radius: 14px;
+    }
+
+    .metric-card label {
+        font-size: 0.68rem;
+        letter-spacing: 0.03em;
     }
 
     .metric-card .value {
-        font-size: clamp(1.35rem, 6vw, 2rem);
+        font-size: clamp(1.15rem, 5vw, 1.55rem) !important;
+        margin-top: 6px;
         overflow-wrap: anywhere;
     }
 
@@ -169,6 +198,7 @@ canvas {
         flex-wrap: nowrap;
         justify-content: flex-start;
         margin-bottom: 20px;
+        -webkit-overflow-scrolling: touch;
     }
 
     .tab-btn {
@@ -180,7 +210,7 @@ canvas {
     .toggle-box {
         padding: 14px;
         gap: 12px;
-        align-items: flex-start;
+        align-items: center;
     }
 
     .zoom-modal-overlay {
@@ -227,38 +257,8 @@ textarea {
     backdrop-filter: blur(2px);
     z-index: 101 !important;
 }
-/* Ajustes finos para el encabezado con "? Guía", capas del tour y filas en móvil */
-@media (max-width: 900px) {
-    .card form,
-    .card .filters-row,
-    .card .period-controls {
-        flex-direction: column !important;
-        align-items: stretch !important;
-        gap: 10px !important;
-    }
-}
 
-@media (max-width: 600px) {
-    header {
-        flex-wrap: wrap;
-        align-items: center;
-    }
-
-    .user-info {
-        width: 100%;
-        justify-content: space-between;
-        align-items: center;
-        font-size: 0.82rem;
-    }
-
-    .user-info .btn-secondary,
-    .user-info .logout-btn {
-        padding: 6px 10px;
-        font-size: 0.78rem;
-        white-space: nowrap;
-    }
-}
-
+/* Capas superiores para ayuda y recorrido guiado */
 .help-drawer {
     z-index: 2100 !important;
 }

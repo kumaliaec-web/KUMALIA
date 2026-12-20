@@ -891,15 +891,6 @@
             flex-grow: 1;
         }
 
-        @media (max-width: 900px) { 
-            .sidebar { transform: translateX(-100%); }
-            .sidebar.open { transform: translateX(0); }
-            .main-wrapper { margin-left: 0; }
-            .sidebar-toggle { display: inline-block; }
-            .charts-container, .metrics-grid, .form-row, .notes-grid-layout { grid-template-columns: 1fr; } 
-            header { padding: 12px 16px; }
-            .container { padding: 0 16px; margin: 16px auto; }
-        }
         /* Recorrido guiado y panel de ayuda */
         .guide-overlay {
             position: fixed;
@@ -3390,6 +3381,9 @@
     }
 
     function toggleHelpDrawer() {
+        const sidebar = document.getElementById('appSidebar');
+        if (sidebar) sidebar.classList.remove('open');
+        if (typeof actualizarOverlay === 'function') actualizarOverlay();
         document.getElementById('helpDrawer')?.classList.toggle('open');
     }
 
@@ -3404,6 +3398,7 @@
         document.getElementById('guideTip').textContent = paso.tip;
         document.getElementById('btnTourPrev').disabled = pasoTourActual === 0;
         document.getElementById('btnTourNext').textContent = pasoTourActual === PASOS_TOUR.length - 1 ? 'Finalizar' : 'Siguiente';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function iniciarTourGuiado(indice = 0) {
