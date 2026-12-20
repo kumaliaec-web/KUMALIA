@@ -543,3 +543,34 @@ textarea {
         display: none !important;
     }
 }
+/* =========================================================
+   ESCRITORIO: EVITAR QUE JPG / ZOOM TAPEN EL BOTÓN DESPLEGABLE
+   ========================================================= */
+@media (min-width: 901px) {
+    .card:has(> .card-tools) > .card-header-toggle {
+        padding-right: 165px !important;
+    }
+
+    .card:has(> .card-tools) > .card-tools {
+        top: 24px !important;
+        right: 28px !important;
+        gap: 6px !important;
+        z-index: 15 !important;
+    }
+
+    .card:has(> .card-header-toggle) > .card-header-toggle .btn-collapse-card {
+        position: absolute;
+        top: 24px;
+        right: 28px;
+        z-index: 20;
+    }
+
+    /* Si la tarjeta tiene .card-tools, mover el botón desplegable un poco más a la derecha o mover .card-tools a la izquierda */
+    .card:has(> .card-tools):has(> .card-header-toggle) > .card-tools {
+        right: 66px !important;
+    }
+
+    .card:has(> .card-tools):has(> .card-header-toggle) > .card-header-toggle {
+        padding-right: 185px !important;
+    }
+}
