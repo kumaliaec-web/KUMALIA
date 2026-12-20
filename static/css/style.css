@@ -471,3 +471,75 @@ textarea {
         white-space: nowrap !important;
     }
 }
+/* =========================================================
+   TARJETAS Y TABLAS DESPLEGABLES (ACORDEÓN)
+   ========================================================= */
+.card-header-toggle {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    margin-bottom: 14px !important;
+    order: 1 !important;
+}
+
+.card-header-toggle h3 {
+    margin: 0 !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+}
+
+.btn-collapse-card {
+    flex: 0 0 auto !important;
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 8px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    color: #0d2e2b !important;
+    font-size: 0.95rem !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    transition: transform 0.2s ease, background-color 0.2s ease !important;
+}
+
+.btn-collapse-card:hover {
+    background: #e6efee !important;
+}
+
+.card.collapsed {
+    padding-top: 16px !important;
+    padding-bottom: 16px !important;
+}
+
+.card.collapsed .card-header-toggle {
+    margin-bottom: 0 !important;
+}
+
+.card.collapsed .btn-collapse-card {
+    transform: rotate(-90deg) !important;
+}
+
+/* Ocultar todo el contenido de la tarjeta cuando está contraída */
+.card.collapsed > :not(.card-header-toggle) {
+    display: none !important;
+}
+
+/* Si una tarjeta con herramientas (JPG/Zoom) tiene el header-toggle, mantener orden correcto */
+@media (max-width: 900px) {
+    .card:has(> .card-tools) > .card-header-toggle {
+        order: 1 !important;
+        margin-bottom: 10px !important;
+    }
+
+    .card.collapsed:has(> .card-tools) > .card-tools {
+        display: none !important;
+    }
+}

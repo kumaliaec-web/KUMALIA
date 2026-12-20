@@ -3437,5 +3437,55 @@
         }
     });
 </script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.card').forEach((card) => {
+            // Excluir la tarjeta de "Periodo:" y las que no tienen un <h3> directo
+            if (card.querySelector('#currentTabInput')) return;
+            const title = card.querySelector(':scope > h3');
+            if (!title) return;
+
+            // Evitar duplicar si ya se inicializó
+            if (title.parentElement.classList.contains('card-header-toggle')) return;
+
+            // Crear contenedor flex con el título y el botón a la derecha
+            const header = document.createElement('div');
+            header.className = 'card-header-toggle';
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-collapse-card';
+            btn.setAttribute('aria-label', 'Desplegar o contraer sección');
+            btn.textContent = '▾';
+
+            title.parentNode.insertBefore(header, title);
+            header.appendChild(title);
+            header.appendChild(btn);
+
+            // Al hacer clic en el título o en el botón, contrae/despliega
+            header.addEventListener('click', (e) => {
+                if (e.target.closest('button') && e.target !== btn) return;
+                card.classList.toggle('collapsed');
+                const expanded = !card.classList.contains('collapsed');
+                btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+
+                // Si contiene un gráfico Chart.js, forzar reajuste al desplegar
+                if (expanded && window.Chart) {
+                    card.querySelectorAll('canvas').forEach((c) => {
+                        const inst = Chart.getChart(c);
+                        if (inst) setTimeout(() => inst.resize(), 60);
+                    });
+                }
+            });
+
+            // Opcional: en celular iniciar contraídas las tarjetas de tablas/formularios
+            // Si quieres que inicien TODAS desplegadas, borra las 3 líneas de abajo
+            if (window.innerWidth <= 900) {
+                card.classList.add('collapsed');
+                btn.setAttribute('aria-expanded', 'false');
+            }
+        });
+    });
+</script>
 </body>
 </html>
