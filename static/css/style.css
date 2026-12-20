@@ -336,3 +336,29 @@ textarea {
         flex: 1 1 100% !important;
     }
 }
+/* Corregir recorte de "Método de Pago / Cobro" junto a Fecha en móviles */
+@media (max-width: 600px) {
+    .form-row {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 12px !important;
+    }
+
+    .form-row > .form-group,
+    .form-row input,
+    .form-row select {
+        min-width: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .form-row label {
+        line-height: 1.25;
+        white-space: normal;
+    }
+
+    /* Evitar que el selector de archivo recorte "Sin archivos seleccionados" */
+    input[type="file"] {
+        max-width: 100%;
+        font-size: 0.85rem;
+    }
+}
