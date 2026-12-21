@@ -1440,6 +1440,10 @@
                                         </select>
                                     </div>
                                     <div class="form-group">
+                                        <label>Nombre del Presupuesto</label>
+                                        <input type="text" name="categoria" id="inputCatPresupuesto" placeholder="Ej: Comida, Transporte" required>
+                                    </div>
+                                    <div class="form-group">
                                         <label>¿Es subpresupuesto de? (opcional)</label>
                                         <select name="parent_id" id="selectParentPresupuesto">
                                             <option value="">-- Ninguno (Presupuesto principal) --</option>
@@ -1447,9 +1451,6 @@
                                             <option value="{{ p.id }}">{{ p.categoria }}</option>
                                             {% endfor %}
                                         </select>
-                                    </div>
-                                        <label>Nombre del Presupuesto</label>
-                                        <input type="text" name="categoria" id="inputCatPresupuesto" placeholder="Ej: Comida, Transporte" required>
                                     </div>
                                     <div class="form-group">
                                         <label>Monto Límite (\$)</label>
@@ -1463,17 +1464,23 @@
                                 <h3>Presupuestos Activos y Modificación</h3>
                                 {% if presupuestos %}
                                 <div class="form-group">
-                                    <label>Seleccionar Presupuesto a Editar</label>
-                                    <select id="selectPresEdit" onchange="cargarDatosPresupuesto(this)">
-                                        <option value="">-- Seleccionar --</option>
-                                        {% for p in presupuestos %}
-                                        <option value="{{ p.id }}" data-categoria="{{ p.categoria }}" data-limite="{{ p.limite }}" data-parent-id="{{ p.parent_id or '' }}">
-                                            {% if p.parent_id %}↳ {% endif %}{{ p.categoria }} (${{ p.limite }})
+                                    <label>1. Seleccionar Presupuesto Principal</label>
+                                    <select id="selectPresPrincipalEdit" onchange="cargarSubpresupuestosDePadre(this.value)">
+                                        <option value="">-- Seleccionar presupuesto principal --</option>
+                                        {% for p in presupuestos if not p.parent_id %}
+                                        <option value="{{ p.id }}" data-categoria="{{ p.categoria }}" data-limite="{{ p.limite }}" data-parent-id="">
+                                            {{ p.categoria }} (${{ "%.2f"|format(p.limite) }})
                                         </option>
                                         {% endfor %}
                                     </select>
                                 </div>
-                                <form action="" method="POST" id="formEditarPresupuesto" style="margin-bottom: 20px;" onsubmit="return validarEdicionSeleccion('selectPresEdit', this, 'Debes seleccionar un presupuesto antes de actualizar o eliminar.')">
+                                <div class="form-group">
+                                    <label>2. Subpresupuesto (opcional)</label>
+                                    <select id="selectSubpresupuestoEdit" onchange="cargarObjetivoEdicionPresupuesto()">
+                                        <option value="">-- Ninguno (editar/eliminar el principal) --</option>
+                                    </select>
+                                </div>
+                                <form action="" method="POST" id="formEditarPresupuesto" style="margin-bottom: 20px;" onsubmit="return validarEdicionPresupuesto(this)">
                                     <div class="form-group">
                                         <label>Modificar Nombre</label>
                                         <input type="text" name="categoria" id="editPresCat" required>
@@ -2376,34 +2383,96 @@
             document.getElementById('editGasMonto').value = opt.getAttribute('data-monto');
         }
 
-        function cargarDatosPresupuesto(select) {
+        const presupuestosJerarquia = [
+            {% for p in presupuestos %}
+            {
+                id: {{ p.id }},
+                categoria: "{{ p.categoria|e }}",
+                limite: {{ p.limite }},
+                parent_id: {{ p.parent_id if p.parent_id else 'null' }}
+            },
+            {% endfor %}
+        ];
+
+        function cargarSubpresupuestosDePadre(padreId) {
             ocultarErrorDashboard();
-            let opt = select.options[select.selectedIndex];
-            let id = select.value;
-            if (!id) {
-                document.getElementById('formEditarPresupuesto').action = "";
-                document.getElementById('btnEliminarPres').formAction = "";
-                const editParent = document.getElementById('editPresParent');
+            const subSelect = document.getElementById('selectSubpresupuestoEdit');
+            if (!subSelect) return;
+
+            subSelect.innerHTML = '<option value="">-- Ninguno (editar/eliminar el principal) --</option>';
+
+            if (padreId) {
+                const hijos = presupuestosJerarquia.filter(p => String(p.parent_id) === String(padreId));
+                hijos.forEach(h => {
+                    const opt = document.createElement('option');
+                    opt.value = h.id;
+                    opt.textContent = `${h.categoria} ($${Number(h.limite).toFixed(2)})`;
+                    subSelect.appendChild(opt);
+                });
+            }
+            cargarObjetivoEdicionPresupuesto();
+        }
+
+        function cargarObjetivoEdicionPresupuesto() {
+            ocultarErrorDashboard();
+            const padreSelect = document.getElementById('selectPresPrincipalEdit');
+            const subSelect = document.getElementById('selectSubpresupuestoEdit');
+            const form = document.getElementById('formEditarPresupuesto');
+            const btnEliminar = document.getElementById('btnEliminarPres');
+            const editParent = document.getElementById('editPresParent');
+
+            const objetivoId = (subSelect && subSelect.value) ? subSelect.value : (padreSelect ? padreSelect.value : '');
+
+            if (!objetivoId) {
+                if (form) form.action = "";
+                if (btnEliminar) btnEliminar.formAction = "";
                 if (editParent) editParent.value = "";
                 return;
             }
-            document.getElementById('formEditarPresupuesto').action = "/editar_presupuesto/" + id;
-            document.getElementById('btnEliminarPres').formAction = "/eliminar_presupuesto/" + id;
-            document.getElementById('editPresCat').value = opt.getAttribute('data-categoria');
-            document.getElementById('editPresLimite').value = opt.getAttribute('data-limite');
-            const editParent = document.getElementById('editPresParent');
-            if (editParent) editParent.value = opt.getAttribute('data-parent-id') || "";
+
+            const item = presupuestosJerarquia.find(p => String(p.id) === String(objetivoId));
+            if (!item) return;
+
+            if (form) form.action = "/editar_presupuesto/" + item.id;
+            if (btnEliminar) btnEliminar.formAction = "/eliminar_presupuesto/" + item.id;
+            document.getElementById('editPresCat').value = item.categoria;
+            document.getElementById('editPresLimite').value = item.limite;
+
+            if (editParent) {
+                Array.from(editParent.options).forEach(o => {
+                    o.disabled = (o.value === String(item.id));
+                });
+                editParent.value = item.parent_id ? String(item.parent_id) : "";
+            }
         }
 
-        function toggleSubpresupuestos(parentId, btn) {
-            const filas = document.querySelectorAll('.sub-of-' + parentId);
-            const oculto = btn.getAttribute('aria-expanded') === 'false';
-            filas.forEach(fila => {
-                fila.style.display = oculto ? '' : 'none';
-            });
-            btn.setAttribute('aria-expanded', oculto ? 'true' : 'false');
-            btn.textContent = oculto ? '▾' : '▸';
+        function validarEdicionPresupuesto(form) {
+            ocultarErrorDashboard();
+            const padreSelect = document.getElementById('selectPresPrincipalEdit');
+            const subSelect = document.getElementById('selectSubpresupuestoEdit');
+            const activeBtn = document.activeElement;
+            const esEliminar = activeBtn && activeBtn.id === 'btnEliminarPres';
+
+            const objetivoId = (subSelect && subSelect.value) ? subSelect.value : (padreSelect ? padreSelect.value : '');
+            if (!objetivoId) {
+                mostrarErrorDashboard("Debes seleccionar un presupuesto principal (o un subpresupuesto) antes de actualizar o eliminar.");
+                return false;
+            }
+
+            if (esEliminar) {
+                form.action = "/eliminar_presupuesto/" + objetivoId;
+                return true;
+            }
+
+            form.action = "/editar_presupuesto/" + objetivoId;
+            const limite = parseFloat(document.getElementById('editPresLimite').value);
+            if (isNaN(limite) || limite <= 0) {
+                mostrarErrorDashboard("El límite del presupuesto debe ser mayor a 0.00.");
+                return false;
+            }
+            return true;
         }
+    
 
         function cargarDatosDeuda(select) {
             ocultarErrorDashboard();

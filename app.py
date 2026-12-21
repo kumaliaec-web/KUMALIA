@@ -688,7 +688,8 @@ def editar_presupuesto(id):
       ).first()
       if not padre or padre.parent_id is not None:
         parent_id = None
-
+    if parent_id and Presupuesto.query.filter_by(parent_id=pres.id, user_id=current_user.id).first():
+      parent_id = None
     if not categoria or limite is None or limite <= 0:
       flash('El nombre del presupuesto es obligatorio y el límite debe ser mayor a 0.00.', 'danger')
       return redirect(
