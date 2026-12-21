@@ -111,6 +111,7 @@ class Presupuesto(db.Model):
   anio = db.Column(db.String(50), nullable=False)
   categoria = db.Column(db.String(100), nullable=False)
   limite = db.Column(db.Float, nullable=False)
+  parent_id = db.Column(db.Integer, db.ForeignKey('presupuesto.id'), nullable=True)
 
 
 class Deuda(db.Model):
@@ -415,15 +416,36 @@ def dashboard():
 
   presupuestos_detallados = []
   movs_gastos_mes = [m for m in movimientos if m.tipo == 'Gasto']
-  for p in presupuestos:
-    gastado = sum(m.monto for m in movs_gastos_mes if m.categoria == p.categoria)
-    saldo_disp = p.limite - gastado
+  presupuestos_padres = [p for p in presupuestos if p.parent_id is None]
+
+  for p in presupuestos_padres:
+    hijos = [h for h in presupuestos if h.parent_id == p.id]
+    subpresupuestos_lista = []
+    gastado_hijos_total = 0.0
+
+    for h in hijos:
+      gastado_h = sum(m.monto for m in movs_gastos_mes if m.categoria == h.categoria)
+      gastado_hijos_total += gastado_h
+      subpresupuestos_lista.append({
+          'id': h.id,
+          'categoria': h.categoria,
+          'limite': h.limite,
+          'gastado': gastado_h,
+          'saldo': h.limite - gastado_h,
+          'parent_id': h.parent_id,
+      })
+
+    gastado_propio = sum(m.monto for m in movs_gastos_mes if m.categoria == p.categoria)
+    gastado_total = gastado_propio + gastado_hijos_total
+    saldo_disp = p.limite - gastado_total
+
     presupuestos_detallados.append({
         'id': p.id,
         'categoria': p.categoria,
         'limite': p.limite,
-        'gastado': gastado,
+        'gastado': gastado_total,
         'saldo': saldo_disp,
+        'subpresupuestos': subpresupuestos_lista,
     })
 
   deudas = Deuda.query.filter_by(user_id=current_user.id).all()
@@ -603,6 +625,16 @@ def agregar_presupuesto():
   try:
     categoria = (request.form.get('categoria') or '').strip()
     limite = _parse_float(request.form.get('limite'))
+    parent_id_raw = (request.form.get('parent_id') or '').strip()
+    parent_id = int(parent_id_raw) if parent_id_raw.isdigit() else None
+
+    if parent_id:
+      padre = Presupuesto.query.filter_by(
+          id=parent_id, user_id=current_user.id, mes=mes, anio=anio
+      ).first()
+      if not padre or padre.parent_id is not None:
+        parent_id = None
+
     if not categoria or limite is None or limite <= 0:
       flash('Ingresa un nombre de presupuesto y un límite mayor a 0.00.', 'danger')
       return redirect(
@@ -614,6 +646,7 @@ def agregar_presupuesto():
     ).first()
     if pres:
       pres.limite = limite
+      pres.parent_id = parent_id
     else:
       nuevo_p = Presupuesto(
           user_id=current_user.id,
@@ -621,6 +654,7 @@ def agregar_presupuesto():
           anio=anio,
           categoria=categoria,
           limite=limite,
+          parent_id=parent_id,
       )
       db.session.add(nuevo_p)
     db.session.commit()
@@ -643,6 +677,18 @@ def editar_presupuesto(id):
   try:
     categoria = (request.form.get('categoria') or '').strip()
     limite = _parse_float(request.form.get('limite'))
+    parent_id_raw = (request.form.get('parent_id') or '').strip()
+    parent_id = int(parent_id_raw) if parent_id_raw.isdigit() else None
+
+    if parent_id == pres.id:
+      parent_id = None
+    elif parent_id:
+      padre = Presupuesto.query.filter_by(
+          id=parent_id, user_id=current_user.id, mes=pres.mes, anio=pres.anio
+      ).first()
+      if not padre or padre.parent_id is not None:
+        parent_id = None
+
     if not categoria or limite is None or limite <= 0:
       flash('El nombre del presupuesto es obligatorio y el límite debe ser mayor a 0.00.', 'danger')
       return redirect(
@@ -651,6 +697,7 @@ def editar_presupuesto(id):
 
     pres.categoria = categoria
     pres.limite = limite
+    pres.parent_id = parent_id
     db.session.commit()
     return redirect(
         url_for('dashboard', mes=pres.mes, anio=pres.anio, tab='tab-presupuestos')
@@ -670,6 +717,9 @@ def eliminar_presupuesto(id):
   if pres:
     try:
       mes, anio = pres.mes, pres.anio
+      Presupuesto.query.filter_by(
+          parent_id=pres.id, user_id=current_user.id
+      ).update({'parent_id': None})
       db.session.delete(pres)
       db.session.commit()
       return redirect(
@@ -681,7 +731,6 @@ def eliminar_presupuesto(id):
   else:
     flash('El presupuesto seleccionado no existe o no está permitido.', 'danger')
   return redirect(url_for('dashboard', tab='tab-presupuestos'))
-
 
 # ==========================================
 # RUTAS DE DEUDAS Y ABONOS
@@ -1218,6 +1267,11 @@ def api_tour_completar():
 
 with app.app_context():
   db.create_all()
+  try:
+    with db.engine.begin() as conn:
+      conn.execute(db.text('ALTER TABLE presupuesto ADD COLUMN parent_id INTEGER'))
+  except Exception:
+    pass
 
 if __name__ == '__main__':
   app.run(debug=True, use_reloader=False)

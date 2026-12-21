@@ -657,3 +657,51 @@ textarea {
         white-space: nowrap;
     }
 }
+/* =========================================================
+   SUBPRESUPUESTOS EN TABLA
+   ========================================================= */
+.btn-toggle-sub {
+    background: #eef2f6;
+    border: 1px solid #cbd5e1;
+    color: #0d2e2b;
+    border-radius: 6px;
+    width: 22px;
+    height: 22px;
+    font-size: 0.78rem;
+    line-height: 1;
+    cursor: pointer;
+    margin-right: 6px;
+    padding: 0;
+    vertical-align: middle;
+}
+
+.btn-toggle-sub:hover {
+    background: #e6efee;
+}
+
+.subpresupuesto-row {
+    background-color: #f8fafc;
+}
+
+.subpresupuesto-cell {
+    padding-left: 34px !important;
+    color: #334155;
+    font-weight: 500;
+}
+
+.subpresupuesto-arrow {
+    color: #94a3b8;
+    margin-right: 4px;
+}
+
+.subpresupuesto-badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: #0d2e2b;
+    background: #e6efee;
+    border-radius: 999px;
+    padding: 2px 7px;
+    margin-left: 6px;
+    vertical-align: middle;
+}
