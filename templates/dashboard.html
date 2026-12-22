@@ -1430,32 +1430,45 @@
                                 <form action="/agregar_presupuesto" method="POST" onsubmit="return validarPresupuestoForm(this)">
                                     <input type="hidden" name="mes" value="{{ mes_actual }}">
                                     <input type="hidden" name="anio" value="{{ anio_actual }}">
+
                                     <div class="form-group">
                                         <label>Seleccionar de Historial o Escribir Nuevo</label>
                                         <select name="select_historial" id="selectHistorialPresupuesto" onchange="document.getElementById('inputCatPresupuesto').value = this.value;">
-                                            <option value="">-- Nuevo Presupuesto --</option>
+                                            <option value="">-- Nuevo --</option>
                                             {% for cat_h in nombres_presupuestos_historial %}
                                             <option value="{{ cat_h }}">{{ cat_h }}</option>
                                             {% endfor %}
                                         </select>
                                     </div>
+
                                     <div class="form-group">
                                         <label>Nombre del Presupuesto</label>
                                         <input type="text" name="categoria" id="inputCatPresupuesto" placeholder="Ej: Comida, Transporte" required>
                                     </div>
+
                                     <div class="form-group">
-                                        <label>¿Es subpresupuesto de? (opcional)</label>
-                                        <select name="parent_id" id="selectParentPresupuesto">
-                                            <option value="">-- Ninguno (Presupuesto principal) --</option>
-                                            {% for p in presupuestos if not p.parent_id %}
-                                            <option value="{{ p.id }}">{{ p.categoria }}</option>
-                                            {% endfor %}
-                                        </select>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Monto Límite (\$)</label>
+                                        <label>Monto Límite ($)</label>
                                         <input type="number" step="0.01" name="limite" placeholder="0.00" required>
                                     </div>
+
+                                    <div class="form-group" style="margin-bottom: 12px;">
+                                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500;">
+                                            <input type="checkbox" id="checkTieneSubpresupuesto" onchange="toggleCampoSubpresupuesto(this.checked)">
+                                            ¿Incluir subpresupuesto? (opcional)
+                                        </label>
+                                    </div>
+
+                                    <div id="bloqueSubpresupuesto" style="display: none; background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 18px;">
+                                        <div class="form-group" style="margin-bottom: 12px;">
+                                            <label>Nombre del Subpresupuesto</label>
+                                            <input type="text" name="subpresupuesto_nombre" id="inputSubpresupuestoNombre" placeholder="Escribe libremente, ej: Supermercado, Delivery">
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 0;">
+                                            <label>Límite del Subpresupuesto ($) (opcional)</label>
+                                            <input type="number" step="0.01" name="subpresupuesto_limite" id="inputSubpresupuestoLimite" placeholder="Si lo dejas vacío, usa el mismo límite">
+                                        </div>
+                                    </div>
+
                                     <button type="submit" class="btn-primary">Establecer Presupuesto</button>
                                 </form>
                             </div>
@@ -1492,7 +1505,7 @@
                                     <div class="form-group">
                                         <label>Presupuesto Padre (opcional)</label>
                                         <select name="parent_id" id="editPresParent">
-                                            <option value="">-- Ninguno (Presupuesto principal) --</option>
+                                            <option value="">-- Nuevo subpresupuesto --</option>
                                             {% for p in presupuestos if not p.parent_id %}
                                             <option value="{{ p.id }}">{{ p.categoria }}</option>
                                             {% endfor %}
@@ -2213,7 +2226,29 @@
             }
             return true;
         }
+        function toggleCampoSubpresupuesto(activo) {
+            const bloque = document.getElementById('bloqueSubpresupuesto');
+            const nombreInput = document.getElementById('inputSubpresupuestoNombre');
+            const limiteInput = document.getElementById('inputSubpresupuestoLimite');
+            if (!bloque) return;
 
+            bloque.style.display = activo ? 'block' : 'none';
+            if (!activo) {
+                if (nombreInput) nombreInput.value = '';
+                if (limiteInput) limiteInput.value = '';
+            }
+        }
+        function toggleSubpresupuestos(padreId, btn) {
+            const filas = document.querySelectorAll('.sub-of-' + padreId);
+            const expanded = btn.getAttribute('aria-expanded') === 'true';
+
+            filas.forEach(fila => {
+                fila.style.display = expanded ? 'none' : '';
+            });
+
+            btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+            btn.textContent = expanded ? '▸' : '▾';
+        }
         function validarDeudaForm(form) {
             ocultarErrorDashboard();
             const desc = form.querySelector('input[name="descripcion"]').value.trim();
@@ -2777,11 +2812,11 @@
             {% if notas_usuario %}
             {% for n in notas_usuario %}
             {
-                id: {{ n.id }},
-                titulo: `{{ n.titulo or 'Sin título' }}`,
-                contenido: `{{ n.contenido or '' }}`,
-                etiquetas: `{{ n.etiquetas or '' }}`,
-                fecha: `{{ n.fecha or '' }}`,
+                id: {{ n.id | tojson }},
+                titulo: {{ (n.titulo or 'Sin título') | tojson }},
+                contenido: {{ (n.contenido or '') | tojson }},
+                etiquetas: {{ (n.etiquetas or '') | tojson }},
+                fecha: {{ (n.fecha or '') | tojson }},
                 es_checklist: {{ 'true' if n.es_checklist else 'false' }}
             },
             {% endfor %}
@@ -2838,7 +2873,7 @@
                         const lineas = (nota.contenido || '').split('\n').filter(l => l.trim() !== '');
                         cuerpoHtml = lineas.map((l, idx) => {
                             const isDone = l.startsWith('[x] ');
-                            const textoLimpio = l.replace(/^[[ x]]\s*/, '');
+                            const textoLimpio = l.replace(/^\[[ x]\]\s*/, '');
                             return `<div class="checklist-item ${isDone ? 'done' : ''}" onclick="toggleChecklistItem(${nota.id}, ${idx})">
                                 <input type="checkbox" ${isDone ? 'checked' : ''} onclick="event.stopPropagation(); toggleChecklistItem(${nota.id}, ${idx})">
                                 <span>${textoLimpio}</span>

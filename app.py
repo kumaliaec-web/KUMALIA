@@ -648,7 +648,7 @@ def agregar_presupuesto():
       pres.limite = limite
       pres.parent_id = parent_id
     else:
-      nuevo_p = Presupuesto(
+      pres = Presupuesto(
           user_id=current_user.id,
           mes=mes,
           anio=anio,
@@ -656,7 +656,36 @@ def agregar_presupuesto():
           limite=limite,
           parent_id=parent_id,
       )
-      db.session.add(nuevo_p)
+      db.session.add(pres)
+      db.session.flush()
+
+    # Subpresupuesto opcional escrito libremente desde el formulario
+    sub_nombre = (request.form.get('subpresupuesto_nombre') or '').strip()
+    sub_limite_raw = _parse_float(request.form.get('subpresupuesto_limite'))
+    if sub_nombre:
+      sub_limite = (
+          sub_limite_raw
+          if (sub_limite_raw is not None and sub_limite_raw > 0)
+          else limite
+      )
+      sub_pres = Presupuesto.query.filter_by(
+          user_id=current_user.id, mes=mes, anio=anio, categoria=sub_nombre
+      ).first()
+      if sub_pres:
+        sub_pres.limite = sub_limite
+        sub_pres.parent_id = pres.id
+      else:
+        db.session.add(
+            Presupuesto(
+                user_id=current_user.id,
+                mes=mes,
+                anio=anio,
+                categoria=sub_nombre,
+                limite=sub_limite,
+                parent_id=pres.id,
+            )
+        )
+
     db.session.commit()
   except Exception:
     db.session.rollback()
@@ -1271,6 +1300,11 @@ with app.app_context():
   try:
     with db.engine.begin() as conn:
       conn.execute(db.text('ALTER TABLE presupuesto ADD COLUMN parent_id INTEGER'))
+  except Exception:
+    pass
+  try:
+    with db.engine.begin() as conn:
+      conn.execute(db.text('ALTER TABLE "user" ADD COLUMN tour_visto BOOLEAN NOT NULL DEFAULT FALSE'))
   except Exception:
     pass
 
