@@ -749,7 +749,7 @@ def eliminar_presupuesto(id):
       mes, anio = pres.mes, pres.anio
       Presupuesto.query.filter_by(
           parent_id=pres.id, user_id=current_user.id
-      ).update({'parent_id': None})
+      ).delete()
       db.session.delete(pres)
       db.session.commit()
       return redirect(

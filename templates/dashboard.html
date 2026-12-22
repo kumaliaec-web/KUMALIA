@@ -1502,15 +1502,6 @@
                                         <label>Modificar Límite (\$)</label>
                                         <input type="number" step="0.01" name="limite" id="editPresLimite" required>
                                     </div>
-                                    <div class="form-group">
-                                        <label>Presupuesto Padre (opcional)</label>
-                                        <select name="parent_id" id="editPresParent">
-                                            <option value="">-- Nuevo subpresupuesto --</option>
-                                            {% for p in presupuestos if not p.parent_id %}
-                                            <option value="{{ p.id }}">{{ p.categoria }}</option>
-                                            {% endfor %}
-                                        </select>
-                                    </div>
                                     <div style="display: flex; gap: 10px;">
                                         <button type="submit" class="btn-secondary" style="flex:1;">Actualizar</button>
                                         <button type="submit" formaction="" id="btnEliminarPres" class="btn-danger" style="flex:1;">Eliminar</button>
@@ -2454,14 +2445,12 @@
             const subSelect = document.getElementById('selectSubpresupuestoEdit');
             const form = document.getElementById('formEditarPresupuesto');
             const btnEliminar = document.getElementById('btnEliminarPres');
-            const editParent = document.getElementById('editPresParent');
 
             const objetivoId = (subSelect && subSelect.value) ? subSelect.value : (padreSelect ? padreSelect.value : '');
 
             if (!objetivoId) {
                 if (form) form.action = "";
                 if (btnEliminar) btnEliminar.formAction = "";
-                if (editParent) editParent.value = "";
                 return;
             }
 
@@ -2472,13 +2461,6 @@
             if (btnEliminar) btnEliminar.formAction = "/eliminar_presupuesto/" + item.id;
             document.getElementById('editPresCat').value = item.categoria;
             document.getElementById('editPresLimite').value = item.limite;
-
-            if (editParent) {
-                Array.from(editParent.options).forEach(o => {
-                    o.disabled = (o.value === String(item.id));
-                });
-                editParent.value = item.parent_id ? String(item.parent_id) : "";
-            }
         }
 
         function validarEdicionPresupuesto(form) {
