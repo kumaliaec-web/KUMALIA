@@ -461,7 +461,51 @@
         .btn-secondary:hover {
             background-color: #e2e8f0;
         }
-        
+        .file-dropzone {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 12px 14px;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: var(--radius-md);
+            background: #f8fafc;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .file-dropzone:hover,
+        .file-dropzone.has-file {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .file-dropzone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            padding: 0;
+            border: none;
+        }
+
+        .file-dropzone-title {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .file-dropzone-sub {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -1110,11 +1154,18 @@
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
                             <div class="card">
                                 <h3 style="margin-bottom: 4px;">Registro de Ingresos / Gastos</h3>
-                                <p style="font-style: italic; font-size: 0.82rem; color: var(--text-muted); margin: 0 0 18px 0;">
+                                <p style="font-style: italic; font-size: 0.82rem; color: var(--text-muted); margin: 0 0 14px 0;">
                                     Anota el dinero que recibes o gastas para mantener tus cuentas al día.
                                 </p>
                                 <form action="/agregar_movimiento" method="POST" enctype="multipart/form-data" onsubmit="return validarMovimientoForm(this)">
                                     <input type="hidden" name="tab" value="tab-dashboard">
+
+                                    <label class="file-dropzone" id="dropzoneFactura">
+                                        <input type="file" name="archivo_factura" id="inputArchivoFactura" accept=".pdf,.txt,.csv,.xlsx" onchange="actualizarNombreFactura(this)">
+                                        <span class="file-dropzone-title" id="textoArchivoFactura">📎 Seleccionar o arrastrar factura</span>
+                                        <span class="file-dropzone-sub">PDF, TXT, CSV, XLSX (opcional)</span>
+                                    </label>
+
                                     <div class="form-row">
                                         <div class="form-group">
                                             <label>Tipo</label>
@@ -1151,12 +1202,6 @@
                                     <div class="form-group">
                                         <label>Concepto / Descripción</label>
                                         <input type="text" name="concepto" placeholder="Ej: Supermercado, Sueldo...">
-                                    </div>
-                                    <div class="form-group">
-                                        <input type="file" name="archivo_factura" accept=".pdf,.txt,.csv,.xlsx">
-                                        <label style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; margin-bottom: 0;">
-                                            Cargar factura o documento (PDF, TXT, CSV, XLSX)
-                                        </label>
                                     </div>
                                     <button type="submit" class="btn-primary">Guardar Movimiento</button>
                                 </form>
@@ -2361,12 +2406,10 @@
         });
 
         const categoriasIngresos = [
-            {% for ci in categorias_ingreso %}"{{ ci.categoria }}",{% endfor %}
-            "Sin categoría"
+            {% for ci in categorias_ingreso %}"{{ ci.categoria|e }}",{% endfor %}
         ];
         const presupuestosGastos = [
-            {% for p in presupuestos %}"{{ p.categoria }}",{% endfor %}
-            "General / Sin categoría"
+            {% for p in presupuestos %}"{{ p.categoria|e }}",{% endfor %}
         ];
 
         function actualizarCategorias() {
@@ -2374,21 +2417,43 @@
             const select = document.getElementById("selectCategoria");
             const label = document.getElementById("labelCategoriaMov");
 
+            const esIngreso = tipo === "Ingreso";
+            const opcionVacia = esIngreso ? "Sin tipo de ingreso" : "Sin presupuesto";
+            const lista = esIngreso ? categoriasIngresos : presupuestosGastos;
+
             if (label) {
-                label.textContent = tipo === "Ingreso" ? "Tipo de Ingreso" : "Presupuesto";
+                label.textContent = esIngreso ? "Tipo de Ingreso" : "Presupuesto";
             }
 
             select.innerHTML = "";
-            let lista = tipo === "Ingreso" ? categoriasIngresos : presupuestosGastos;
-            if (lista.length === 0) lista = ["General / Sin categoría"];
+
+            const optDefault = document.createElement("option");
+            optDefault.value = opcionVacia;
+            optDefault.textContent = opcionVacia;
+            optDefault.selected = true;
+            select.appendChild(optDefault);
+
             lista.forEach(cat => {
-                let opt = document.createElement("option");
+                if (!cat || cat === "Sin categoría" || cat === "General / Sin categoría") return;
+                const opt = document.createElement("option");
                 opt.value = cat;
                 opt.textContent = cat;
                 select.appendChild(opt);
             });
         }
+        function actualizarNombreFactura(input) {
+            const dropzone = document.getElementById('dropzoneFactura');
+            const texto = document.getElementById('textoArchivoFactura');
+            if (!dropzone || !texto) return;
 
+            if (input.files && input.files.length > 0) {
+                texto.textContent = '✓ ' + input.files[0].name;
+                dropzone.classList.add('has-file');
+            } else {
+                texto.textContent = '📎 Seleccionar o arrastrar factura';
+                dropzone.classList.remove('has-file');
+            }
+        }
         function cargarDatosIngreso(select) {
             ocultarErrorDashboard();
             let opt = select.options[select.selectedIndex];
