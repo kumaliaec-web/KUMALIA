@@ -1109,13 +1109,12 @@
 
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
                             <div class="card">
-                                <h3>Registrar Movimiento</h3>
+                                <h3 style="margin-bottom: 4px;">Registro de Ingresos / Gastos</h3>
+                                <p style="font-style: italic; font-size: 0.82rem; color: var(--text-muted); margin: 0 0 18px 0;">
+                                    Anota el dinero que recibes o gastas para mantener tus cuentas al día.
+                                </p>
                                 <form action="/agregar_movimiento" method="POST" enctype="multipart/form-data" onsubmit="return validarMovimientoForm(this)">
                                     <input type="hidden" name="tab" value="tab-dashboard">
-                                    <div class="form-group">
-                                        <label>Cargar factura o documento (PDF, TXT, CSV, XLSX)</label>
-                                        <input type="file" name="archivo_factura" accept=".pdf,.txt,.csv,.xlsx">
-                                    </div>
                                     <div class="form-row">
                                         <div class="form-group">
                                             <label>Tipo</label>
@@ -1146,12 +1145,18 @@
                                         </div>
                                     </div>
                                     <div class="form-group">
-                                        <label>Categoría / Presupuesto</label>
+                                        <label id="labelCategoriaMov">Tipo de Ingreso</label>
                                         <select name="categoria" id="selectCategoria"></select>
                                     </div>
                                     <div class="form-group">
                                         <label>Concepto / Descripción</label>
                                         <input type="text" name="concepto" placeholder="Ej: Supermercado, Sueldo...">
+                                    </div>
+                                    <div class="form-group">
+                                        <input type="file" name="archivo_factura" accept=".pdf,.txt,.csv,.xlsx">
+                                        <label style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; margin-bottom: 0;">
+                                            Cargar factura o documento (PDF, TXT, CSV, XLSX)
+                                        </label>
                                     </div>
                                     <button type="submit" class="btn-primary">Guardar Movimiento</button>
                                 </form>
@@ -2367,6 +2372,12 @@
         function actualizarCategorias() {
             const tipo = document.getElementById("tipoMov").value;
             const select = document.getElementById("selectCategoria");
+            const label = document.getElementById("labelCategoriaMov");
+
+            if (label) {
+                label.textContent = tipo === "Ingreso" ? "Tipo de Ingreso" : "Presupuesto";
+            }
+
             select.innerHTML = "";
             let lista = tipo === "Ingreso" ? categoriasIngresos : presupuestosGastos;
             if (lista.length === 0) lista = ["General / Sin categoría"];
