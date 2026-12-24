@@ -513,7 +513,20 @@ textarea {
     color: #0d2e2b !important;
     background: rgba(13, 46, 43, 0.06) !important;
 }
+.card-header-toggle,
+.card-header-toggle *,
+.btn-collapse-card,
+.btn-collapse-card * {
+    -webkit-tap-highlight-color: transparent !important;
+    -webkit-touch-callout: none !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+}
 
+.btn-collapse-card:focus,
+.btn-collapse-card:focus-visible {
+    outline: none !important;
+}
 .btn-collapse-card svg {
     width: 18px !important;
     height: 18px !important;
