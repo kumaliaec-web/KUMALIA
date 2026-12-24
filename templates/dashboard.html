@@ -1009,6 +1009,61 @@
         }
         .help-item h4 { margin: 0 0 6px; font-size: 0.95rem; color: var(--primary); }
         .help-item p { margin: 0 0 8px; font-size: 0.85rem; color: var(--text-muted); }
+        .help-item h4 { margin: 0 0 6px; font-size: 0.95rem; color: var(--primary); }
+        .help-item p { margin: 0 0 8px; font-size: 0.85rem; color: var(--text-muted); }
+
+        /* Ajuste compacto y proporcionado para tarjetas plegables en celular */
+        @media (max-width: 900px) {
+            .card {
+                padding: 16px;
+                margin-bottom: 12px;
+                border-radius: 12px;
+            }
+
+            .card.collapsed {
+                padding: 12px 14px;
+            }
+
+            .card-header-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                margin-bottom: 10px;
+            }
+
+            .card.collapsed .card-header-toggle {
+                margin-bottom: 0;
+            }
+
+            .card-header-toggle h3,
+            .card > h3 {
+                font-size: 0.92rem;
+                line-height: 1.25;
+                font-weight: 600;
+                margin: 0;
+            }
+
+            .btn-collapse-card {
+                width: 28px;
+                height: 28px;
+                min-width: 28px;
+                padding: 0;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 8px;
+                font-size: 0.78rem;
+                line-height: 1;
+            }
+
+            .charts-container,
+            .notes-grid-layout {
+                gap: 12px;
+                margin-top: 12px;
+            }
+        }
+    </style>
     </style>
 </head>
 <body>
