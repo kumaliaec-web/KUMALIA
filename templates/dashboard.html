@@ -1064,7 +1064,7 @@
             }
         }
     </style>
-    
+
 </head>
 <body>
     <div id="kumalia-splash" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#ffffff;transition:opacity 0.35s ease;">
@@ -1209,7 +1209,7 @@
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
                             <div class="card">
                                 <h3 style="margin-bottom: 4px;">Registro de Ingresos / Gastos</h3>
-                                <p style="font-style: italic; font-size: 0.82rem; color: var(--text-muted); margin: 0 0 14px 0;">
+                                <p style="font-style: italic; font-size: 0.82rem; color: #b3bdca; margin: 0 0 14px 0;">
                                     Anota el dinero que recibes o gastas para mantener tus cuentas al día.
                                 </p>
                                 <form action="/agregar_movimiento" method="POST" enctype="multipart/form-data" onsubmit="return validarMovimientoForm(this)">
@@ -1363,7 +1363,7 @@
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
                             <div class="card">
                                 <h3 style="margin-bottom: 4px;">Editar Ingreso / Eliminar Ingreso</h3>
-                                <p style="font-style: italic; font-size: 0.82rem; color: var(--text-muted); margin: 0 0 14px 0;">
+                                <p style="font-style: italic; font-size: 0.82rem; color: #b3bdca; margin: 0 0 14px 0;">
                                     Edita o elimina los ingresos que ya has registrado.
                                 </p>
                                 <form action="" method="POST" id="formEditarIngreso" onsubmit="return validarEdicionSeleccion('selectIngresoEdit', this, 'Debes seleccionar un ingreso antes de realizar esta acción.')">
@@ -1418,7 +1418,7 @@
 
                             <div class="card">
                                 <h3 style="margin-bottom: 4px;">Crear Tipo de Ingreso / Eliminar Tipo de Ingreso</h3>
-                                <p style="font-style: italic; font-size: 0.82rem; color: var(--text-muted); margin: 0 0 14px 0;">
+                                <p style="font-style: italic; font-size: 0.82rem; color: #b3bdca; margin: 0 0 14px 0;">
                                     Añade o elimina los tipos de ingresos que utilizas para organizar tu dinero.
                                 </p>
                                 <form action="/agregar_categoria_ingreso" method="POST" style="margin-bottom: 24px;" onsubmit="return validarTextoNoVacio(this, 'categoria', 'Ingresa un nombre válido para el tipo de ingreso.')">
@@ -1482,7 +1482,7 @@
 
                         <div class="card" style="max-width: 600px; margin: 0 auto;">
                             <h3>Editar Gasto / Eliminar Gasto</h3>
-                            <p style="font-style: italic; font-size: 0.82rem; color: var(--text-muted); margin: 0 0 14px 0;">
+                            <p style="font-style: italic; font-size: 0.82rem; color: #b3bdca; margin: 0 0 14px 0;">
                                 Edita o elimina los gastos que ya has registrado.
                             </p>
                             <form action="" method="POST" id="formEditarGasto" onsubmit="return validarEdicionSeleccion('selectGastoEdit', this, 'Debes seleccionar un gasto antes de realizar esta acción.')">
@@ -1541,7 +1541,7 @@
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
                             <div class="card">
                                 <h3>Crear Presupuesto Mensual</h3>
-                                <p style="font-style: italic; font-size: 0.82rem; color: var(--text-muted); margin: 0 0 14px 0;">
+                                <p style="font-style: italic; font-size: 0.82rem; color: #b3bdca; margin: 0 0 14px 0;">
                                     Define cuánto dinero quieres gastar cada mes y lleva el control de tus gastos.
                                 </p>
                                 <form action="/agregar_presupuesto" method="POST" onsubmit="return validarPresupuestoForm(this)">
@@ -1592,7 +1592,7 @@
 
                             <div class="card">
                                 <h3>Editar Presupuesto / Eliminar Presupuesto</h3>
-                                <p style="font-style: italic; font-size: 0.82rem; color: var(--text-muted); margin: 0 0 14px 0;">
+                                <p style="font-style: italic; font-size: 0.82rem; color: #b3bdca; margin: 0 0 14px 0;">
                                     Edita o elimina los presupuestos que has creado.
                                 </p>
                                 {% if presupuestos %}
@@ -1758,7 +1758,7 @@
 
                             <div class="card">
                                 <h3>Editar Deuda / Eliminar Deuda </h3>
-                                <p style="font-style: italic; font-size: 0.82rem; color: var(--text-muted); margin: 0 0 14px 0;">
+                                <p style="font-style: italic; font-size: 0.82rem; color: #b3bdca; margin: 0 0 14px 0;">
                                     Edita o elimina las deudas que has registrado.
                                 </p>
                                 {% if deudas %}
@@ -1790,7 +1790,7 @@
                                 {% endif %}
 
                                 <h3>Editar Abono / Eliminar Abono</h3>
-                                <p style="font-style: italic; font-size: 0.82rem; color: var(--text-muted); margin: 0 0 14px 0;">
+                                <p style="font-style: italic; font-size: 0.82rem; color: #b3bdca; margin: 0 0 14px 0;">
                                     Edita o elimina los abonos que has registrado.
                                 </p>
                                 {% if abonos %}
