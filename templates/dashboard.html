@@ -1064,7 +1064,7 @@
             }
         }
     </style>
-    </style>
+    
 </head>
 <body>
     <div id="kumalia-splash" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#ffffff;transition:opacity 0.35s ease;">
@@ -3745,12 +3745,11 @@
 
             // Al hacer clic en el título o en el botón, contrae/despliega
             header.addEventListener('click', (e) => {
-                if (e.target.closest('button') && e.target !== btn) return;
+                if (e.target.closest('button') && !e.target.closest('.btn-collapse-card')) return;
                 card.classList.toggle('collapsed');
                 const expanded = !card.classList.contains('collapsed');
                 btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
 
-                // Si contiene un gráfico Chart.js, forzar reajuste al desplegar
                 if (expanded && window.Chart) {
                     card.querySelectorAll('canvas').forEach((c) => {
                         const inst = Chart.getChart(c);
