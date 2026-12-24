@@ -1485,7 +1485,10 @@
                     <div id="tab-presupuestos" class="tab-content {% if active_tab == 'tab-presupuestos' %}active{% endif %}">
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
                             <div class="card">
-                                <h3>Configurar Presupuesto Mensual</h3>
+                                <h3>Crear Presupuesto Mensual</h3>
+                                <p style="font-style: italic; font-size: 0.82rem; color: var(--text-muted); margin: 0 0 14px 0;">
+                                    Define cuánto dinero quieres gastar cada mes y lleva el control de tus gastos.
+                                </p>
                                 <form action="/agregar_presupuesto" method="POST" onsubmit="return validarPresupuestoForm(this)">
                                     <input type="hidden" name="mes" value="{{ mes_actual }}">
                                     <input type="hidden" name="anio" value="{{ anio_actual }}">
@@ -1533,7 +1536,10 @@
                             </div>
 
                             <div class="card">
-                                <h3>Presupuestos Activos y Modificación</h3>
+                                <h3>Editar Presupuesto / Eliminar Presupuesto</h3>
+                                <p style="font-style: italic; font-size: 0.82rem; color: var(--text-muted); margin: 0 0 14px 0;">
+                                    Edita o elimina los presupuestos que has creado.
+                                </p>
                                 {% if presupuestos %}
                                 <div class="form-group">
                                     <label>Presupuesto Principal</label>
@@ -1696,7 +1702,10 @@
                             </div>
 
                             <div class="card">
-                                <h3>Modificación de Deudas</h3>
+                                <h3>Editar Deuda / Eliminar Deuda </h3>
+                                <p style="font-style: italic; font-size: 0.82rem; color: var(--text-muted); margin: 0 0 14px 0;">
+                                    Edita o elimina las deudas que has registrado.
+                                </p>
                                 {% if deudas %}
                                 <div class="form-group">
                                     <label>Seleccionar Deuda</label>
@@ -1725,7 +1734,10 @@
                                 <p style="color: var(--text-muted); font-size: 0.9rem;">No hay deudas registradas.</p>
                                 {% endif %}
 
-                                <h3>Modificación de Abonos</h3>
+                                <h3>Editar Abono / Eliminar Abono</h3>
+                                <p style="font-style: italic; font-size: 0.82rem; color: var(--text-muted); margin: 0 0 14px 0;">
+                                    Edita o elimina los abonos que has registrado.
+                                </p>
                                 {% if abonos %}
                                 <div class="form-group">
                                     <label>Seleccionar Abono</label>
