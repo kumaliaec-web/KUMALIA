@@ -3,7 +3,8 @@ import os
 import re
 from authlib.integrations.flask_client import OAuth
 import pandas as pd
-from flask import Flask, flash, jsonify, redirect, render_template, request, url_for
+from flask import Flask, flash, jsonify, redirect, render_template, request, send_file, url_for
+from excel_export import generar_excel_financiero
 from flask_login import (
     LoginManager,
     UserMixin,
@@ -1277,6 +1278,90 @@ def api_guardar_nota():
     db.session.rollback()
     return jsonify({'status': 'error', 'message': str(e)}), 500
 
+@app.route('/exportar/excel')
+@login_required
+def exportar_excel():
+  periodo = (request.args.get('periodo') or 'mensual').strip().lower()
+  if periodo not in ('mensual', 'anual'):
+    periodo = 'mensual'
+
+  mes_param = request.args.get('mes')
+  mes_actual = (
+      mes_param
+      if mes_param in MESES_NOMBRES
+      else MESES_NOMBRES[datetime.now().month - 1]
+  )
+  anio_raw = (request.args.get('anio') or str(datetime.now().year)).strip()
+  anio_actual = anio_raw if re.fullmatch(r'\d{4}', anio_raw) else str(datetime.now().year)
+  incluir_remanente = request.args.get('remanente') == '1'
+
+  if periodo == 'anual':
+    movimientos = Movimiento.query.filter_by(
+        user_id=current_user.id, anio=anio_actual
+    ).all()
+    presupuestos = Presupuesto.query.filter_by(
+        user_id=current_user.id, anio=anio_actual
+    ).all()
+    remanente_monto = 0.0
+  else:
+    movimientos = Movimiento.query.filter_by(
+        user_id=current_user.id, mes=mes_actual, anio=anio_actual
+    ).all()
+    presupuestos = Presupuesto.query.filter_by(
+        user_id=current_user.id, mes=mes_actual, anio=anio_actual
+    ).all()
+
+    idx_mes = MESES_NOMBRES.index(mes_actual)
+    if idx_mes == 0:
+      mes_ant, anio_ant = 'Diciembre', str(int(anio_actual) - 1)
+    else:
+      mes_ant, anio_ant = MESES_NOMBRES[idx_mes - 1], anio_actual
+
+    movs_ant = Movimiento.query.filter_by(
+        user_id=current_user.id, mes=mes_ant, anio=anio_ant
+    ).all()
+    remanente_monto = sum(m.monto for m in movs_ant if m.tipo == 'Ingreso') - sum(
+        m.monto for m in movs_ant if m.tipo == 'Gasto'
+    )
+
+  deudas = Deuda.query.filter_by(user_id=current_user.id).all()
+  abonos = AbonoDeuda.query.filter_by(user_id=current_user.id).all()
+  deudas_detalladas = []
+  for d in deudas:
+    abonos_d = [ab for ab in abonos if ab.deuda_id == d.id]
+    total_ab = sum(ab.monto for ab in abonos_d)
+    deudas_detalladas.append({
+        'id': d.id,
+        'descripcion': d.descripcion,
+        'monto_inicial': d.monto_inicial,
+        'total_abonos': total_ab,
+        'saldo_pendiente': d.monto_inicial - total_ab,
+    })
+
+  cuentas_ahorro = CuentaAhorro.query.filter_by(user_id=current_user.id).all()
+  metas_ahorro = MetaAhorro.query.filter_by(user_id=current_user.id).all()
+
+  buf, filename = generar_excel_financiero(
+      usuario_nombre=current_user.name,
+      periodo=periodo,
+      mes=mes_actual,
+      anio=anio_actual,
+      incluir_remanente=incluir_remanente,
+      remanente_monto=remanente_monto,
+      movimientos=movimientos,
+      presupuestos=presupuestos,
+      deudas_detalladas=deudas_detalladas,
+      abonos=abonos,
+      cuentas_ahorro=cuentas_ahorro,
+      metas_ahorro=metas_ahorro,
+  )
+
+  return send_file(
+      buf,
+      as_attachment=True,
+      download_name=filename,
+      mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  )
 
 @app.route('/logout')
 @login_required

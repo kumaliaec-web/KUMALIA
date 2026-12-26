@@ -1093,11 +1093,15 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5c-1.5 0-2.8 1.2-3 2.7-.1.8.3 1.6.8 2.2l.2.2c-.2 1.3-1 2.3-2.2 2.7l-.3.1c-.8.2-1.6 0-2.2-.5l-.2-.2C11.3 11.5 10 11 8.5 11 5.5 11 3 13.5 3 16.5V19h18v-2.5c0-3-2.5-5.5-5.5-5.5-.8 0-1.6.2-2.3.6l-.2.1c.3-.8.4-1.7.2-2.6l-.1-.3c-.2-1-.9-1.8-1.9-2.1L15 6.8c.8-.5 1.8-.8 2.8-.8.6 0 1.2.1 1.8.3L20 6.5C19.7 5.6 19.4 5 19 5z"/><circle cx="16" cy="9" r="1"/></svg>
                     Gestión de Ahorros
                 </button>
+                <button class="sidebar-btn" id="navDocumentos" onclick="switchMainView('view-documentos')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    Mis documentos
+                </button>
                 <button type="button" class="sidebar-btn" id="btnInstalarPwa" style="display:none; margin-top:8px; background:#7d061c; border-color:#9b0c26; color:#ffffff; font-weight:600; box-shadow:0 4px 10px rgba(0,0,0,0.22);">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                         <polyline points="7 10 12 15 17 10"/>
-                         <line x1="12" y1="15" x2="12" y2="3"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
                     </svg>
                     Instalar App
                 </button>
@@ -2221,8 +2225,51 @@
                     </div>
                 </div>
             </div>
+            <!-- SECCIÓN "MIS DOCUMENTOS" -->
+            <div id="view-documentos" class="main-view">
+                <div class="card">
+                    <h3>Mis documentos — Exportar a Excel</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0;">
+                        Genera un archivo <b>.xlsx</b> con indicadores clave, tablas de ingresos, gastos, presupuestos (sin duplicar subpresupuestos), deudas, ahorros y el desglose numérico de tus gráficos.
+                    </p>
+
+                    <form action="/exportar/excel" method="GET" class="form-row" style="align-items: end;">
+                        <div class="form-group">
+                            <label for="docPeriodo">Periodo</label>
+                            <select name="periodo" id="docPeriodo" onchange="toggleMesDocumentos(this.value)">
+                                <option value="mensual" selected>Mensual</option>
+                                <option value="anual">Anual</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="grupoMesDocumentos">
+                            <label for="docMes">Mes</label>
+                            <select name="mes" id="docMes">
+                                {% for m in meses %}
+                                <option value="{{ m }}" {% if m == mes_actual %}selected{% endif %}>{{ m }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="docAnio">Año</label>
+                            <select name="anio" id="docAnio">
+                                {% for y in range(2026, 2036) %}
+                                <option value="{{ y }}" {% if anio_actual|string == y|string %}selected{% endif %}>{{ y }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px; cursor: pointer;">
+                                <input type="checkbox" name="remanente" id="docRemanente" value="1" {% if incluir_remanente %}checked{% endif %}>
+                                Incluir remanente previo (solo mensual)
+                            </label>
+                            <button type="submit" class="btn-primary">⬇ Descargar Excel (.xlsx)</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
+    
 
     <!-- MODAL GLOBAL DE ZOOM (PANTALLA COMPLETA) -->
     <div id="zoomModalOverlay" class="zoom-modal-overlay" onclick="cerrarZoom(event)">
@@ -2708,6 +2755,8 @@
                 switchMainView('view-resumen');
             } else if (activeSection === 'ahorros') {
                 switchMainView('view-ahorros');
+            } else if (activeSection === 'documentos') {
+                switchMainView('view-documentos');
             } else {
                 switchMainView('view-inicio');
             }
@@ -2746,6 +2795,9 @@
             } else if (viewId === 'view-ahorros') {
                 document.getElementById('navAhorros').classList.add("active");
                 document.getElementById('activeSectionInput').value = 'ahorros';
+            } else if (viewId === 'view-documentos') {
+                document.getElementById('navDocumentos').classList.add("active");
+                document.getElementById('activeSectionInput').value = 'documentos';
             }
 
             // Cierre limpio del menú móvil y actualización del overlay
@@ -2754,6 +2806,17 @@
                 sidebar.classList.remove('open');
             }
             actualizarOverlay();
+        }
+
+        function toggleMesDocumentos(periodo) {
+            const grupoMes = document.getElementById('grupoMesDocumentos');
+            const chkRem = document.getElementById('docRemanente');
+            const esAnual = periodo === 'anual';
+            if (grupoMes) grupoMes.style.display = esAnual ? 'none' : '';
+            if (chkRem) {
+                if (esAnual) chkRem.checked = false;
+                chkRem.disabled = esAnual;
+            }
         }
 
         function toggleSidebar() {
