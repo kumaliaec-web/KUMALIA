@@ -1184,13 +1184,7 @@
                                 <strong style="font-size: 0.9rem;">Incluir remanente del mes anterior</strong>
                                 <div style="font-size: 0.825rem; color: var(--text-muted); margin-top: 2px;">Saldo heredado de {{ mes_anterior }} {{ anio_anterior }}: ${{ "%.2f"|format(saldo_anterior) }}</div>
                             </div>
-                            <form method="GET" action="/" style="margin:0;">
-                                <input type="hidden" name="mes" value="{{ mes_actual }}">
-                                <input type="hidden" name="anio" value="{{ anio_actual }}">
-                                <input type="hidden" name="tab" value="tab-dashboard">
-                                <input type="hidden" name="active_section" value="inicio">
-                                <input type="checkbox" name="remanente" onchange="this.form.submit()" {% if incluir_remanente %}checked{% endif %}>
-                            </form>
+                            <input type="checkbox" id="chkRemanente" onchange="toggleRemanentePeriodo(this.checked)" {% if incluir_remanente %}checked{% endif %}>
                         </div>
 
                         <div class="metrics-grid">
@@ -1218,6 +1212,7 @@
                                 </p>
                                 <form action="/agregar_movimiento" method="POST" enctype="multipart/form-data" onsubmit="return validarMovimientoForm(this)">
                                     <input type="hidden" name="tab" value="tab-dashboard">
+                                    <input type="hidden" name="remanente" value="{{ '1' if incluir_remanente else '0' }}">
 
                                     <label class="file-dropzone" id="dropzoneFactura">
                                         <input type="file" name="archivo_factura" id="inputArchivoFactura" accept=".pdf,.txt,.csv,.xlsx" onchange="actualizarNombreFactura(this)">
@@ -1287,6 +1282,7 @@
                                             <td>
                                                 <form action="/eliminar_movimiento/{{ mov.id }}" method="POST" style="margin:0;">
                                                     <input type="hidden" name="tab" value="tab-dashboard">
+                                                    <input type="hidden" name="remanente" value="{{ '1' if incluir_remanente else '0' }}">
                                                     <button type="submit" class="btn-danger">✕</button>
                                                 </form>
                                             </td>
@@ -1372,6 +1368,7 @@
                                 </p>
                                 <form action="" method="POST" id="formEditarIngreso" onsubmit="return validarEdicionSeleccion('selectIngresoEdit', this, 'Debes seleccionar un ingreso antes de realizar esta acción.')">
                                     <input type="hidden" name="tab" value="tab-ingresos">
+                                    <input type="hidden" name="remanente" value="{{ '1' if incluir_remanente else '0' }}">
                                     <input type="hidden" name="tipo" value="Ingreso">
                                     <div class="form-group">
                                         <label>Seleccionar Ingreso</label>
@@ -1491,6 +1488,7 @@
                             </p>
                             <form action="" method="POST" id="formEditarGasto" onsubmit="return validarEdicionSeleccion('selectGastoEdit', this, 'Debes seleccionar un gasto antes de realizar esta acción.')">
                                 <input type="hidden" name="tab" value="tab-gastos">
+                                <input type="hidden" name="remanente" value="{{ '1' if incluir_remanente else '0' }}">
                                 <input type="hidden" name="tipo" value="Gasto">
                                 <div class="form-group">
                                     <label>Seleccionar Gasto</label>
@@ -2817,6 +2815,28 @@
                 if (esAnual) chkRem.checked = false;
                 chkRem.disabled = esAnual;
             }
+        }
+
+        function toggleRemanentePeriodo(activo) {
+            const params = new URLSearchParams(window.location.search);
+            const mes = params.get('mes') || "{{ mes_actual }}";
+            const anio = params.get('anio') || "{{ anio_actual }}";
+            const tab = document.getElementById('currentTabInput')?.value || params.get('tab') || "tab-dashboard";
+
+            fetch('/api/remanente', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mes, anio, incluir_remanente: activo })
+            })
+            .catch(() => {})
+            .finally(() => {
+                const nextUrl = new URL(window.location.origin + '/');
+                nextUrl.searchParams.set('mes', mes);
+                nextUrl.searchParams.set('anio', anio);
+                nextUrl.searchParams.set('tab', tab);
+                nextUrl.searchParams.set('remanente', activo ? '1' : '0');
+                window.location.href = nextUrl.toString();
+            });
         }
 
         function toggleSidebar() {

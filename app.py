@@ -172,6 +172,12 @@ class AbonoMeta(db.Model):
   fecha = db.Column(db.String(50), nullable=False)
   monto = db.Column(db.Float, nullable=False)
 
+class ConfiguracionPeriodo(db.Model):
+  id = db.Column(db.Integer, primary_key=True)
+  user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+  mes = db.Column(db.String(50), nullable=False)
+  anio = db.Column(db.String(50), nullable=False)
+  incluir_remanente = db.Column(db.Boolean, default=False, nullable=False)
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -399,7 +405,16 @@ def dashboard():
   gas_ant = sum(m.monto for m in movs_ant if m.tipo == 'Gasto')
   saldo_anterior = ing_ant - gas_ant
 
-  incluir_remanente = request.args.get('remanente') == 'on'
+  cfg_periodo = ConfiguracionPeriodo.query.filter_by(
+      user_id=current_user.id, mes=mes_actual, anio=anio_actual
+  ).first()
+  param_rem = request.args.get('remanente')
+  if param_rem in ('on', '1', 'true'):
+    incluir_remanente = True
+  elif param_rem in ('off', '0', 'false'):
+    incluir_remanente = False
+  else:
+    incluir_remanente = bool(cfg_periodo.incluir_remanente) if cfg_periodo else False
   if incluir_remanente:
     saldo_neto = (total_ingresos + saldo_anterior) - total_gastos
   else:
@@ -558,7 +573,11 @@ def agregar_movimiento():
     )
     db.session.add(nuevo_mov)
     db.session.commit()
-    return redirect(url_for('dashboard', mes=mes_str, anio=anio_str, tab=tab))
+    rem_param = request.form.get('remanente', '')
+    redirect_kwargs = {'mes': mes_str, 'anio': anio_str, 'tab': tab}
+    if rem_param in ('0', '1'):
+      redirect_kwargs['remanente'] = rem_param
+    return redirect(url_for('dashboard', **redirect_kwargs))
   except Exception:
     db.session.rollback()
     flash('No se pudo registrar el movimiento. Verifica los datos ingresados.', 'danger')
@@ -579,7 +598,11 @@ def editar_movimiento(id):
     nuevo_monto = _parse_float(request.form.get('monto'))
     if nuevo_monto is None or nuevo_monto <= 0:
       flash('El monto debe ser mayor a 0.00 para guardar los cambios.', 'danger')
-      return redirect(url_for('dashboard', mes=mov.mes, anio=mov.anio, tab=tab))
+      rem_param = request.form.get('remanente', '')
+      redirect_kwargs = {'mes': mov.mes, 'anio': mov.anio, 'tab': tab}
+      if rem_param in ('0', '1'):
+        redirect_kwargs['remanente'] = rem_param
+      return redirect(url_for('dashboard', **redirect_kwargs))
 
     mov.fecha = nueva_fecha
     mov.monto = nuevo_monto
@@ -606,7 +629,11 @@ def eliminar_movimiento(id):
       mes, anio = mov.mes, mov.anio
       db.session.delete(mov)
       db.session.commit()
-      return redirect(url_for('dashboard', mes=mes, anio=anio, tab=tab))
+      rem_param = request.form.get('remanente', '')
+      redirect_kwargs = {'mes': mes, 'anio': anio, 'tab': tab}
+      if rem_param in ('0', '1'):
+        redirect_kwargs['remanente'] = rem_param
+      return redirect(url_for('dashboard', **redirect_kwargs))
     except Exception:
       db.session.rollback()
       flash('No se pudo eliminar el movimiento.', 'danger')
@@ -1381,6 +1408,31 @@ def api_tour_completar():
   except Exception as e:
     db.session.rollback()
     return jsonify({'status': 'error', 'message': str(e)}), 500
+  
+@app.route('/api/remanente', methods=['POST'])
+@login_required
+def api_remanente():
+  data = request.get_json(silent=True) or {}
+  mes = (
+      data.get('mes')
+      if data.get('mes') in MESES_NOMBRES
+      else MESES_NOMBRES[datetime.now().month - 1]
+  )
+  anio = str(data.get('anio') or datetime.now().year)
+  activo = bool(data.get('incluir_remanente', False))
+
+  cfg = ConfiguracionPeriodo.query.filter_by(
+      user_id=current_user.id, mes=mes, anio=anio
+  ).first()
+  if not cfg:
+    cfg = ConfiguracionPeriodo(
+        user_id=current_user.id, mes=mes, anio=anio, incluir_remanente=activo
+    )
+    db.session.add(cfg)
+  else:
+    cfg.incluir_remanente = activo
+  db.session.commit()
+  return jsonify({'status': 'success', 'incluir_remanente': cfg.incluir_remanente})
 
 with app.app_context():
   db.create_all()
