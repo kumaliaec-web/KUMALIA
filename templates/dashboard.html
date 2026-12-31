@@ -2866,31 +2866,39 @@
             const card = document.getElementById(cardId);
             if (!card) return;
 
-            const host = document.createElement('div');
-            host.style.position = 'fixed';
-            host.style.left = '-99999px';
-            host.style.top = '0';
-            host.style.width = '1px';
-            host.style.height = '1px';
-            host.style.overflow = 'hidden';
-            host.style.pointerEvents = 'none';
-
             const clon = card.cloneNode(true);
             clon.classList.remove('collapsed');
 
             const tools = clon.querySelector('.card-tools');
             if (tools) tools.remove();
 
+            // Mover filas de tfoot al final de tbody solo en el clon para evitar cortes en móvil
+            clon.querySelectorAll('table').forEach((tabla) => {
+                const tbody = tabla.querySelector('tbody') || tabla;
+                tabla.querySelectorAll('tfoot tr').forEach((tr) => {
+                    tr.style.borderTop = '2px solid #cbd5e1';
+                    tbody.appendChild(tr);
+                });
+                tabla.querySelectorAll('tfoot').forEach((tf) => tf.remove());
+            });
+
             const anchoCompleto = Math.max(card.scrollWidth, 960);
+
+            // Fuera de pantalla pero sin ancestro overflow:hidden que recorte el layout
+            clon.style.position = 'fixed';
+            clon.style.left = '-99999px';
+            clon.style.top = '0';
             clon.style.width = anchoCompleto + 'px';
             clon.style.maxWidth = 'none';
             clon.style.height = 'auto';
             clon.style.maxHeight = 'none';
             clon.style.overflow = 'visible';
             clon.style.margin = '0';
-            clon.style.paddingBottom = '28px';
+            clon.style.padding = '28px';
+            clon.style.boxSizing = 'border-box';
             clon.style.background = '#ffffff';
             clon.style.opacity = '1';
+            clon.style.pointerEvents = 'none';
 
             clon.querySelectorAll('*').forEach((el) => {
                 el.style.maxHeight = 'none';
@@ -2906,7 +2914,6 @@
 
             clon.querySelectorAll('thead').forEach((el) => { el.style.display = 'table-header-group'; });
             clon.querySelectorAll('tbody').forEach((el) => { el.style.display = 'table-row-group'; });
-            clon.querySelectorAll('tfoot').forEach((el) => { el.style.display = 'table-footer-group'; });
             clon.querySelectorAll('tr').forEach((el) => { el.style.display = 'table-row'; });
 
             clon.querySelectorAll('th, td').forEach((celda) => {
@@ -2914,37 +2921,49 @@
                 celda.style.whiteSpace = 'nowrap';
             });
 
-            host.appendChild(clon);
-            document.body.appendChild(host);
+            document.body.appendChild(clon);
 
-            requestAnimationFrame(() => {
+            const esperarFuentes = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+
+            esperarFuentes.then(() => {
                 requestAnimationFrame(() => {
-                    const rect = clon.getBoundingClientRect();
-                    const anchoReal = Math.ceil(Math.max(clon.scrollWidth, rect.width));
-                    const altoReal = Math.ceil(Math.max(clon.scrollHeight, rect.height)) + 48;
+                    requestAnimationFrame(() => {
+                        // Medición natural tras acomodar fuentes y filas
+                        const altoNatural = Math.ceil(clon.scrollHeight);
+                        const anchoNatural = Math.ceil(clon.scrollWidth);
 
-                    html2canvas(clon, {
-                        backgroundColor: '#ffffff',
-                        scale: window.innerWidth <= 900 ? 1.25 : 2,
-                        width: anchoReal,
-                        height: altoReal,
-                        windowWidth: Math.max(document.documentElement.clientWidth, anchoReal),
-                        windowHeight: Math.max(window.innerHeight, altoReal),
-                        scrollX: 0,
-                        scrollY: 0,
-                        useCORS: true
-                    }).then((canvas) => {
-                        host.remove();
-                        const link = document.createElement('a');
-                        link.href = canvas.toDataURL('image/jpeg', 0.92);
-                        link.setAttribute('download', nombreArchivo);
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                    }).catch((err) => {
-                        host.remove();
-                        mostrarErrorDashboard('Error al generar la imagen JPG.');
-                        console.error('Error al generar la imagen JPG:', err);
+                        // Escala adaptativa para no reventar la RAM del móvil en tablas muy largas
+                        const pixelesBase = anchoNatural * altoNatural;
+                        let escala = window.innerWidth <= 900 ? 1.25 : 2;
+                        if (pixelesBase > 3500000) escala = 1;
+
+                        html2canvas(clon, {
+                            backgroundColor: '#ffffff',
+                            scale: escala,
+                            scrollX: 0,
+                            scrollY: 0,
+                            useCORS: true
+                        }).then((canvas) => {
+                            clon.remove();
+                            canvas.toBlob((blob) => {
+                                if (!blob) {
+                                    mostrarErrorDashboard('No se pudo generar la imagen JPG.');
+                                    return;
+                                }
+                                const url = URL.createObjectURL(blob);
+                                const link = document.createElement('a');
+                                link.href = url;
+                                link.setAttribute('download', nombreArchivo);
+                                document.body.appendChild(link);
+                                link.click();
+                                document.body.removeChild(link);
+                                setTimeout(() => URL.revokeObjectURL(url), 1500);
+                            }, 'image/jpeg', 0.9);
+                        }).catch((err) => {
+                            clon.remove();
+                            mostrarErrorDashboard('Error al generar la imagen JPG.');
+                            console.error('Error al generar la imagen JPG:', err);
+                        });
                     });
                 });
             });
