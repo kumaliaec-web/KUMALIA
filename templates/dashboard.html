@@ -2866,6 +2866,15 @@
             const card = document.getElementById(cardId);
             if (!card) return;
 
+            const host = document.createElement('div');
+            host.style.position = 'fixed';
+            host.style.left = '-99999px';
+            host.style.top = '0';
+            host.style.width = '1px';
+            host.style.height = '1px';
+            host.style.overflow = 'hidden';
+            host.style.pointerEvents = 'none';
+
             const clon = card.cloneNode(true);
             clon.classList.remove('collapsed');
 
@@ -2873,16 +2882,15 @@
             if (tools) tools.remove();
 
             const anchoCompleto = Math.max(card.scrollWidth, 960);
-            clon.style.position = 'fixed';
-            clon.style.left = '-99999px';
-            clon.style.top = '0';
             clon.style.width = anchoCompleto + 'px';
             clon.style.maxWidth = 'none';
             clon.style.height = 'auto';
             clon.style.maxHeight = 'none';
             clon.style.overflow = 'visible';
             clon.style.margin = '0';
+            clon.style.paddingBottom = '28px';
             clon.style.background = '#ffffff';
+            clon.style.opacity = '1';
 
             clon.querySelectorAll('*').forEach((el) => {
                 el.style.maxHeight = 'none';
@@ -2906,21 +2914,14 @@
                 celda.style.whiteSpace = 'nowrap';
             });
 
-            document.body.appendChild(clon);
-
-            const escala = window.innerWidth <= 900 ? 1.5 : 2;
+            host.appendChild(clon);
+            document.body.appendChild(host);
 
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
                     const rect = clon.getBoundingClientRect();
                     const anchoReal = Math.ceil(Math.max(clon.scrollWidth, rect.width));
-                    const altoReal = Math.ceil(Math.max(clon.scrollHeight, rect.height)) + 24;
-
-                    // Evita que un contenedor fuera de pantalla trunque el render en móvil
-                    clon.style.left = '0';
-                    clon.style.opacity = '0';
-                    clon.style.pointerEvents = 'none';
-                    clon.style.zIndex = '-1';
+                    const altoReal = Math.ceil(Math.max(clon.scrollHeight, rect.height)) + 48;
 
                     html2canvas(clon, {
                         backgroundColor: '#ffffff',
@@ -2933,7 +2934,7 @@
                         scrollY: 0,
                         useCORS: true
                     }).then((canvas) => {
-                        clon.remove();
+                        host.remove();
                         const link = document.createElement('a');
                         link.href = canvas.toDataURL('image/jpeg', 0.92);
                         link.setAttribute('download', nombreArchivo);
@@ -2941,14 +2942,14 @@
                         link.click();
                         document.body.removeChild(link);
                     }).catch((err) => {
-                        clon.remove();
+                        host.remove();
                         mostrarErrorDashboard('Error al generar la imagen JPG.');
                         console.error('Error al generar la imagen JPG:', err);
                     });
                 });
             });
         }
-        
+
         function exportarGraficoJPG(canvasId, nombreArchivo) {
             const canvas = document.getElementById(canvasId);
             if (!canvas) return;
