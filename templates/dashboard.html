@@ -2912,16 +2912,23 @@
 
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
-                    const anchoReal = clon.scrollWidth;
-                    const altoReal = clon.scrollHeight;
+                    const rect = clon.getBoundingClientRect();
+                    const anchoReal = Math.ceil(Math.max(clon.scrollWidth, rect.width));
+                    const altoReal = Math.ceil(Math.max(clon.scrollHeight, rect.height)) + 24;
+
+                    // Evita que un contenedor fuera de pantalla trunque el render en móvil
+                    clon.style.left = '0';
+                    clon.style.opacity = '0';
+                    clon.style.pointerEvents = 'none';
+                    clon.style.zIndex = '-1';
 
                     html2canvas(clon, {
                         backgroundColor: '#ffffff',
-                        scale: escala,
+                        scale: window.innerWidth <= 900 ? 1.25 : 2,
                         width: anchoReal,
                         height: altoReal,
-                        windowWidth: anchoReal,
-                        windowHeight: altoReal,
+                        windowWidth: Math.max(document.documentElement.clientWidth, anchoReal),
+                        windowHeight: Math.max(window.innerHeight, altoReal),
                         scrollX: 0,
                         scrollY: 0,
                         useCORS: true
@@ -2940,7 +2947,6 @@
                     });
                 });
             });
-        }
 
         function exportarGraficoJPG(canvasId, nombreArchivo) {
             const canvas = document.getElementById(canvasId);
