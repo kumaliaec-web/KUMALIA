@@ -2867,16 +2867,18 @@
             if (!card) return;
 
             const clon = card.cloneNode(true);
+            clon.classList.remove('collapsed');
+
             const tools = clon.querySelector('.card-tools');
             if (tools) tools.remove();
 
-            // Fuerza ancho completo fuera de pantalla para que no se corte ni en móvil ni tras hacer zoom
             const anchoCompleto = Math.max(card.scrollWidth, 960);
             clon.style.position = 'fixed';
             clon.style.left = '-99999px';
             clon.style.top = '0';
             clon.style.width = anchoCompleto + 'px';
             clon.style.maxWidth = 'none';
+            clon.style.height = 'auto';
             clon.style.maxHeight = 'none';
             clon.style.overflow = 'visible';
             clon.style.margin = '0';
@@ -2888,36 +2890,55 @@
             });
 
             clon.querySelectorAll('table').forEach((tabla) => {
+                tabla.style.display = 'table';
                 tabla.style.width = '100%';
                 tabla.style.minWidth = '0';
+                tabla.style.borderCollapse = 'collapse';
             });
 
+            clon.querySelectorAll('thead').forEach((el) => { el.style.display = 'table-header-group'; });
+            clon.querySelectorAll('tbody').forEach((el) => { el.style.display = 'table-row-group'; });
+            clon.querySelectorAll('tfoot').forEach((el) => { el.style.display = 'table-footer-group'; });
+            clon.querySelectorAll('tr').forEach((el) => { el.style.display = 'table-row'; });
+
             clon.querySelectorAll('th, td').forEach((celda) => {
+                celda.style.display = 'table-cell';
                 celda.style.whiteSpace = 'nowrap';
             });
 
             document.body.appendChild(clon);
 
-            html2canvas(clon, {
-                backgroundColor: '#ffffff',
-                scale: 2,
-                width: clon.scrollWidth,
-                height: clon.scrollHeight,
-                windowWidth: clon.scrollWidth,
-                windowHeight: clon.scrollHeight,
-                useCORS: true
-            }).then((canvas) => {
-                clon.remove();
-                const link = document.createElement('a');
-                link.href = canvas.toDataURL('image/jpeg', 0.95);
-                link.setAttribute('download', nombreArchivo);
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            }).catch((err) => {
-                clon.remove();
-                mostrarErrorDashboard('Error al generar la imagen JPG.');
-                console.error('Error al generar la imagen JPG:', err);
+            const escala = window.innerWidth <= 900 ? 1.5 : 2;
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    const anchoReal = clon.scrollWidth;
+                    const altoReal = clon.scrollHeight;
+
+                    html2canvas(clon, {
+                        backgroundColor: '#ffffff',
+                        scale: escala,
+                        width: anchoReal,
+                        height: altoReal,
+                        windowWidth: anchoReal,
+                        windowHeight: altoReal,
+                        scrollX: 0,
+                        scrollY: 0,
+                        useCORS: true
+                    }).then((canvas) => {
+                        clon.remove();
+                        const link = document.createElement('a');
+                        link.href = canvas.toDataURL('image/jpeg', 0.92);
+                        link.setAttribute('download', nombreArchivo);
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                    }).catch((err) => {
+                        clon.remove();
+                        mostrarErrorDashboard('Error al generar la imagen JPG.');
+                        console.error('Error al generar la imagen JPG:', err);
+                    });
+                });
             });
         }
 
